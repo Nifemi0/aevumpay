@@ -1,14 +1,28 @@
 import Link from "next/link";
 import type { ActivityItem } from "@/lib/api";
 import { moneyText, shortAddr, subAmounts } from "@/lib/format";
+import { loadLocalReceipt } from "@/lib/receipts";
 import { Avatar } from "./ui";
 
 export function counterpartyName(p: Pick<ActivityItem, "counterparty" | "counterpartyUsername">): string {
   return p.counterpartyUsername ? `@${p.counterpartyUsername}` : shortAddr(p.counterparty);
 }
 
+/**
+ * The note to show under a payment, if there is a readable one. On-chain the note is often only a
+ * hash (0x + hex), which means nothing to a person, so fall back to the note this browser saved
+ * when it sent the payment, or to nothing.
+ */
+export function readableNote(p: Pick<ActivityItem, "id" | "memo">): string {
+  const memo = (p.memo ?? "").trim();
+  if (memo && !/^0x[0-9a-f]*$/i.test(memo)) return memo;
+  if (typeof window === "undefined") return "";
+  return loadLocalReceipt(p.id)?.note?.trim() ?? "";
+}
+
 export function TxRow({ p }: { p: ActivityItem }) {
   const name = counterpartyName(p);
+  const note = readableNote(p);
   // A fee with no product means a subscription charge (person-to-person payments are free).
   const isSubscription = p.productId === "0" && Number(p.fee) > 0;
   const kind = p.productId !== "0"
@@ -22,7 +36,7 @@ export function TxRow({ p }: { p: ActivityItem }) {
       <div className="min0">
         <div className="t">{name}</div>
         <div className="s">
-          {p.memo ? `${p.memo} · ${kind}` : kind}
+          {note ? `${note} · ${kind}` : kind}
         </div>
       </div>
       <span className={`amt ${p.direction}`}>

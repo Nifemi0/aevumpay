@@ -50,7 +50,7 @@ function Home({ user }: { user: User }) {
                 <div className="name">{user.username}</div>
               </div>
             </Link>
-            <Link href="/request" className="round" aria-label="Show my QR code to get paid">
+            <Link href="/scan" className="round" aria-label="Scan a QR code to pay">
               <ScanIcon size={20} />
             </Link>
           </div>
