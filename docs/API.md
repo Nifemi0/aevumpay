@@ -139,6 +139,17 @@ Requests are bookkeeping: the money moves on-chain like any payment, straight to
 Events are only signals: re-read through the normal endpoints. A `: ping` comment every 20 s keeps
 proxies from closing the stream; behind nginx, the server sends `X-Accel-Buffering: no`.
 
+## Payment alerts (Web Push)
+Alerts on a phone or computer when money arrives, even with the app closed. Off unless the server has
+`VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (see `server/.env.example`).
+- `GET /push/key` → `{ key }`, the VAPID public key to subscribe with (404 when alerts are off).
+- `POST /push/subscribe` (auth) `{ subscription }`, as `PushManager.subscribe()` returned it.
+- `POST /push/unsubscribe` (auth) `{ endpoint }`.
+
+The payee of each confirmed payment gets `{ title, body, url, tag }` (for example "+$12.00 from @kemi",
+opening `/receipt/<id>`); the web app's service worker (`web/public/sw.js`) shows it. On iPhone and
+iPad this works only from the app added to the Home Screen (iOS 16.4+).
+
 **How reads stay fast.** The testnet RPC takes ~1 s per call and `eth_getLogs` is capped at 1,000
 blocks, so the server keeps an event index (`server/src/indexer.ts`, saved to `data/index.json`, follows
 the head every 2 s) and answers reads from memory (`server/src/cache.ts`: stale-while-revalidate, and

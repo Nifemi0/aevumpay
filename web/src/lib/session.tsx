@@ -20,6 +20,7 @@ import {
   type User,
   type WalletBlob,
 } from "./api";
+import { forgetAlerts, refreshAlerts } from "./push";
 
 /** Window event fired for every live update from the server (detail: LiveEvent). */
 const LIVE_EVENT = "aevumpay:live";
@@ -197,7 +198,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Payment alerts: keep this device's subscription filed under whoever is signed in now.
+  useEffect(() => {
+    if (status === "in") void refreshAlerts();
+  }, [status, user?.id]);
+
   const logout = useCallback(async () => {
+    await forgetAlerts();
     if (user) await forgetDevice(user.username);
     setToken(null);
     setUser(null);

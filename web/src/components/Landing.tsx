@@ -2,325 +2,289 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { BagIcon, CheckIcon, ExternalIcon, KeyIcon, LogoMark, RequestIcon, SendIcon } from "./Icons";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowRightIcon, BagIcon, BellIcon, CheckIcon, ExternalIcon, KeyIcon, LogoMark, ScanIcon } from "./Icons";
 import { Avatar, Balance } from "./ui";
 
 /**
- * The signed-out home: one day in the life of Ada, a baker, told in seven scenes.
- * It should look like a sequence of posters, not an article: every scene is a short headline,
- * one line, and the real app on a phone with the key fact floating beside it.
- *   Desktop: full-height scenes that alternate lime and light.
- *   Phone/tablet: the scenes become a swipeable row of cards.
+ * The signed-out home. One dark page in the app's black frame, built like a product poster:
+ *   a glowing horizon with the lime wallet card standing on it, three steps, the problem in
+ *   numbers, a bento of what you can do, a place to claim a name, and a footer that ends on the
+ *   wordmark. Hairline rules frame the column, like the app's own frame.
+ * Motion is a calm fade-up as each block comes into view, and none at all with reduced motion.
+ * Without JavaScript every block is simply visible (the page is also read by search engines and
+ * AI agents).
  *
- * Ada, Kemi and the amounts are a story. The receipt in the last scene is a real payment on
- * Aevum testnet.
+ * Ada, Kemi and the amounts are examples. The receipt is a real payment on Aevum testnet.
  */
 
 const REAL_TX = "0xf6f41958075d3f5a9093929569ddcb5798762e2e8c1f013f75a53736bcc5049b";
 const EXPLORER = `https://explorer-test.qday.info/tx/${REAL_TX}`;
-
-/** A fact pinned beside the phone. `at` places it around the phone (desktop only). */
-interface Chip {
-  text: ReactNode;
-  tone?: "good" | "bad" | "dark";
-  at: "tl" | "tr" | "ml" | "mr" | "bl" | "br";
-}
-
-interface Scene {
-  kicker: string;
-  title: ReactNode;
-  line: ReactNode;
-  chips: Chip[];
-  screen: () => ReactNode;
-}
-
-const SCENES: Scene[] = [
-  {
-    kicker: "6:40 am",
-    title: "Meet Ada.",
-    line: "Her customers want to pay her. Her wallet wants a 42-character address, typed perfectly.",
-    chips: [
-      { text: "0x71C4…9a02 ?", tone: "dark", at: "tl" },
-      { text: "One typo. Gone.", tone: "bad", at: "mr" },
-    ],
-    screen: () => <ScreenAddress />,
-  },
-  {
-    kicker: "6:45 am",
-    title: (
-      <>
-        She claimed a <span className="st-hl">name</span>.
-      </>
-    ),
-    line: "@ada, in under a minute. Her wallet lives in her browser.",
-    chips: [
-      { text: <>@ada ✓</>, tone: "good", at: "tr" },
-      { text: "Key never leaves her device", at: "bl" },
-    ],
-    screen: () => <ScreenClaim />,
-  },
-  {
-    kicker: "8:12 am",
-    title: "Paid like a text.",
-    line: "Kemi typed @ada, $12, send.",
-    chips: [
-      { text: "+$12.00 from @kemi", tone: "good", at: "tl" },
-      { text: "$0.00 gas", at: "mr" },
-      { text: "Settled in ~1s", tone: "dark", at: "bl" },
-    ],
-    screen: () => <ScreenReceived />,
-  },
-  {
-    kicker: "11:30 am",
-    title: "Her shop, in a link.",
-    line: "One link per loaf, paid straight to her wallet.",
-    chips: [
-      { text: "aevumpay/shop/ada", tone: "dark", at: "tr" },
-      { text: "0.5% fee, not 2.9%", at: "ml" },
-    ],
-    screen: () => <ScreenCheckout />,
-  },
-  {
-    kicker: "Every Friday",
-    title: "Regulars subscribe.",
-    line: "The Bread Club collects itself. Never twice, never for missed weeks.",
-    chips: [
-      { text: "$8 / week", tone: "good", at: "tl" },
-      { text: "Cancel in one tap", at: "br" },
-    ],
-    screen: () => <ScreenSubscription />,
-  },
-  {
-    kicker: "Sunday night",
-    title: (
-      <>
-        Her AI gets a <span className="st-hl">budget</span>.
-      </>
-    ),
-    line: "Not her keys. $20 a week, $5 max per order.",
-    chips: [
-      { text: "✕ $30 order refused", tone: "bad", at: "tr" },
-      { text: "Limits live in the contract", tone: "dark", at: "ml" },
-      { text: "Revoke anytime", at: "br" },
-    ],
-    screen: () => <ScreenAgent />,
-  },
-  {
-    kicker: "Always",
-    title: "Only she can move it.",
-    line: "No owner, no back door. Every payment is a public receipt.",
-    chips: [
-      { text: "Her key, her device", tone: "dark", at: "tl" },
-      {
-        text: (
-          <a href={EXPLORER} target="_blank" rel="noreferrer">
-            Real receipt on Aevum <ExternalIcon size={13} />
-          </a>
-        ),
-        tone: "good",
-        at: "mr",
-      },
-    ],
-    screen: () => <ScreenReceipt />,
-  },
-];
-
 const X_URL = "https://x.com/Love_Light_11";
 const REPO_URL = "https://github.com/Nifemi0/aevumpay";
-const CONTRACT_URL ="https://explorer-test.qday.info/address/0xAA36d954e8930FFe29078bDF67975534A31895F7";
+const CONTRACT_URL = "https://explorer-test.qday.info/address/0xAA36d954e8930FFe29078bDF67975534A31895F7";
 
 export function Landing() {
   const [claim, setClaim] = useState("");
   const router = useRouter();
   const claimName = claim.trim().replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_.]/g, "");
+  const root = useReveal();
 
   return (
-    <div className="st">
-      {/* ---------------- opening ---------------- */}
-      <header className="st-hero">
-        <div className="st-wrap">
-          <nav className="st-nav" aria-label="Main">
-            <Link href="/" className="st-brand">
-              <span className="st-mark">
-                <LogoMark size={26} />
-              </span>
-              AevumPay
+    <div className="lp" ref={root}>
+      <nav className="lp-nav" aria-label="Main">
+        <div className="lp-wrap lp-nav-in">
+          <Link href="/" className="lp-brand">
+            <span className="lp-mark">
+              <LogoMark size={20} />
+            </span>
+            AevumPay
+          </Link>
+          <div className="lp-links">
+            <a href="#how">How it works</a>
+            <a href="#why">Why AevumPay</a>
+            <a href="#product">Product</a>
+            <Link href="/developers">Developers</Link>
+          </div>
+          <div className="lp-nav-cta">
+            <Link href="/login" className="lp-login">
+              Log in
             </Link>
-            <div className="st-nav-cta">
-              <Link href="/login" className="st-login">
-                Log in
+            <Link href="/signup" className="lp-btn lp-btn-light lp-btn-sm">
+              Get your @name <ArrowRightIcon size={15} />
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      {/* ---------------- the horizon ---------------- */}
+      <header className="lp-hero">
+        <div className="lp-sky" aria-hidden="true">
+          <span className="lp-glow" />
+          <span className="lp-ground" />
+          <span className="lp-grain" />
+        </div>
+        <div className="lp-wrap lp-hero-in">
+          <div className="lp-word rv">
+            <span className="lp-word-mark" aria-hidden="true">
+              <LogoMark size={64} />
+            </span>
+            <span className="lp-word-text">AevumPay</span>
+          </div>
+          <p className="lp-tag rv">Money, sent like a text.</p>
+
+          <div className="lp-stand rv" aria-hidden="true">
+            <WalletCard name="ada" amount="1,284.50" />
+            <span className="lp-float lp-float-a">
+              <span className="lp-float-ic">
+                <CheckIcon size={12} />
+              </span>
+              +$12.00 from @kemi
+            </span>
+            <span className="lp-float lp-float-b">$0.00 gas · ~1s</span>
+          </div>
+        </div>
+        <div className="lp-wrap lp-hero-foot">
+          <h1 className="rv">
+            Pay anyone by <span className="lp-at">@name</span>. No 0x addresses. No gas. No waiting.
+          </h1>
+          <div className="lp-hero-side rv">
+            <p>
+              Send digital dollars to a username, sell with a link, and let your AI assistant pay within limits you set. Your key never leaves your
+              device.
+            </p>
+            <div className="lp-ctas">
+              <Link href="/signup" className="lp-btn lp-btn-light">
+                Claim your @name
               </Link>
-              <Link href="/signup" className="st-btn st-btn-dark st-btn-sm">
-                Get your @name
-              </Link>
-            </div>
-          </nav>
-
-          <div className="st-hero-grid">
-            <div className="st-hero-body">
-              <h1>
-                Pay anyone
-                <br />
-                by <span className="st-at">@</span>name.
-              </h1>
-              <p className="st-lede">No 0x addresses. No gas. Just names, digital dollars and a receipt for everything.</p>
-
-              {/* Phones: what a payment looks like. */}
-              <div className="st-send" aria-hidden="true">
-                <div className="st-send-to">
-                  <span className="st-send-label">To</span>
-                  <Avatar name="kemi" />
-                  <b>@kemi</b>
-                  <span className="st-send-ok">
-                    <CheckIcon size={12} />
-                  </span>
-                </div>
-                <div className="st-send-amt">
-                  <Balance amount="12.00" size={48} />
-                  <span>2 loaves</span>
-                </div>
-                <div className="st-send-status">Sent in ~1s · $0.00 gas</div>
-              </div>
-
-              <div className="st-ctas">
-                <Link href="/signup" className="st-btn st-btn-dark st-btn-wide">
-                  Claim your @name
-                </Link>
-                <a href="#story" className="st-btn st-btn-ghost st-desktop-only">
-                  See how it works ↓
-                </a>
-              </div>
-            </div>
-            <div className="st-stage st-hero-stage" aria-hidden="true">
-              <div className="st-blob" />
-              <Phone>
-                <ScreenReceived />
-              </Phone>
-              {/* All on the right: the headline fills the left side. */}
-              <ChipEl chip={{ text: "+$12.00 from @kemi", tone: "good", at: "tr" }} />
-              <ChipEl chip={{ text: "$0.00 gas", at: "mr" }} />
-              <ChipEl chip={{ text: "No 0x… anywhere", tone: "dark", at: "br" }} />
+              <a href="#how" className="lp-btn lp-btn-line">
+                How it works
+              </a>
             </div>
           </div>
         </div>
       </header>
 
-      {/* ---------------- desktop: full-height scenes ---------------- */}
-      <div id="story" className="st-scenes">
-        {SCENES.map((s, i) => (
-          <section key={i} className={`st-scene ${i % 2 === 0 ? "st-scene-light" : "st-scene-lime"}`} aria-label={`Scene ${i + 1}`}>
-            <div className="st-wrap st-scene-grid">
-              <div className="st-scene-text">
-                <span className="st-kicker">
-                  <b>{String(i + 1).padStart(2, "0")}</b> {s.kicker}
+      {/* ---------------- three steps ---------------- */}
+      <section id="how" className="lp-sec lp-how" aria-labelledby="how-h">
+        <div className="lp-wrap">
+          <span className="lp-kicker rv">How it works</span>
+          <h2 id="how-h" className="lp-h2 rv">
+            Three steps. <em>Not one wallet address.</em>
+          </h2>
+          <div className="lp-steps">
+            <Step n="01" tone="moss" title="Claim your @name." text="Pick a username. Your wallet is made in your browser, in under a minute.">
+              <div className="lp-mini lp-mini-claim">
+                <span className="lp-mini-k">Username</span>
+                <div className="lp-mini-row">
+                  <b>@ada</b>
+                  <span className="lp-pill">Available</span>
+                </div>
+              </div>
+            </Step>
+            <Step n="02" tone="lime" title="Send like a text." text="Type their @name and an amount. It lands in about a second, with no gas.">
+              <div className="lp-mini">
+                <div className="lp-mini-row">
+                  <Avatar name="kemi" />
+                  <b>@kemi</b>
+                  <span className="lp-ok">
+                    <CheckIcon size={11} />
+                  </span>
+                </div>
+                <Balance amount="12.00" size={40} />
+              </div>
+            </Step>
+            <Step n="03" tone="dusk" title="Get paid anywhere." text="Share a pay link, show a QR code, or open a shop. It all lands in your wallet.">
+              <div className="lp-mini lp-mini-qr">
+                <span className="lp-qr" aria-hidden="true">
+                  <ScanIcon size={34} />
                 </span>
-                <h2>{s.title}</h2>
-                <p>{s.line}</p>
+                <span className="lp-mini-link">aevumpay/pay/ada</span>
               </div>
-              <div className="st-stage" aria-hidden={i === 6 ? undefined : true}>
-                <div className="st-blob" />
-                <Phone>{s.screen()}</Phone>
-                {s.chips.map((c, k) => (
-                  <ChipEl key={k} chip={c} />
-                ))}
-              </div>
-            </div>
-          </section>
-        ))}
+            </Step>
+          </div>
+        </div>
+      </section>
+
+      <div className="lp-strip" aria-label="Built on">
+        <div className="lp-wrap lp-strip-in">
+          <span className="lp-strip-k">Built on</span>
+          <span>
+            <i className="lp-dot" /> QDay Aevum
+          </span>
+          <span>
+            <i className="lp-dot lp-dot-lime" /> tUSD8 dollars
+          </span>
+          <span>
+            <i className="lp-dot lp-dot-ink" /> MCP for AI agents
+          </span>
+        </div>
       </div>
 
-      {/* ---------------- phones + tablets: four bold tiles, straight down ---------------- */}
-      <section className="st-tiles" aria-label="What you can do with AevumPay">
-        <div className="st-wrap st-tiles-grid">
-          <article className="st-tile st-tile-light">
-            <span className="st-tile-kicker">Send</span>
-            <h2>Send to a name.</h2>
-            <div className="st-tv st-tv-send" aria-hidden="true">
-              <div className="st-tv-row">
-                <Avatar name="kemi" />
-                <b>@kemi</b>
-                <span className="pill ok">Verified</span>
-              </div>
-              <Balance amount="12.00" size={44} />
-              <span className="st-tv-status">Sent in ~1s · $0.00 gas</span>
+      {/* ---------------- the problem ---------------- */}
+      <section id="why" className="lp-sec" aria-labelledby="why-h">
+        <div className="lp-wrap">
+          <span className="lp-kicker rv">The problem</span>
+          <h2 id="why-h" className="lp-h2 lp-h2-wide rv">
+            Crypto payments still start with a 42-character address. <em>Most people stop right there.</em>
+          </h2>
+          <div className="lp-stats">
+            <div className="lp-stat rv">
+              <b>42</b>
+              <p>characters in a wallet address, typed perfectly. One wrong one and the money is gone for good.</p>
             </div>
-            <p>Type their @name and an amount. That&apos;s it.</p>
-          </article>
+            <div className="lp-stat rv">
+              <b>$0.00</b>
+              <p>gas on every AevumPay payment. Sending $1 costs $1, and it settles in about a second.</p>
+            </div>
+            <div className="lp-stat rv">
+              <b>0.5%</b>
+              <p>per sale for shops, and nothing at all between people. Card checkouts often take 2.9% plus a fixed fee.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-          <article className="st-tile st-tile-dark">
-            <span className="st-tile-kicker">Sell</span>
-            <h2>Sell with a link.</h2>
-            <div className="st-tv st-tv-shop" aria-hidden="true">
-              <span className="st-tv-link">aevumpay.app/shop/ada</span>
-              <div className="st-tv-product">
-                <span className="st-tv-img">
+      {/* ---------------- the product ---------------- */}
+      <section id="product" className="lp-sec" aria-labelledby="product-h">
+        <div className="lp-wrap">
+          <span className="lp-kicker rv">The product</span>
+          <h2 id="product-h" className="lp-h2 lp-h2-wide rv">
+            One @name. <em>Send, sell, subscribe, and let your AI pay. Everything else is our job.</em>
+          </h2>
+          <div className="lp-bento">
+            <article className="lp-tile lp-tile-wide lp-tile-moss rv">
+              <div className="lp-tile-text">
+                <h3>Know the second you&apos;re paid.</h3>
+                <p>A bell on your Home and a note the moment money lands. Turn on alerts and your phone tells you too.</p>
+              </div>
+              <div className="lp-notes" aria-hidden="true">
+                <Note icon={<BellIcon size={14} />} title="+$12.00 from @kemi" sub="2 loaves · just now" />
+                <Note title="@tunde paid your request" sub="Croissants · $6.50 · 2m" />
+                <Note title="New sale: Sourdough loaf" sub="$5.97 after fees · 9m" />
+              </div>
+            </article>
+
+            <article className="lp-tile lp-tile-dusk rv">
+              <div className="lp-tile-text">
+                <h3>Your shop, in a link.</h3>
+                <p>One link per product, paid straight to your wallet.</p>
+              </div>
+              <div className="lp-product" aria-hidden="true">
+                <span className="lp-product-img">
                   <BagIcon size={18} />
                 </span>
                 <div>
                   <b>Sourdough loaf</b>
                   <span>@ada</span>
                 </div>
-                <Balance amount="6.00" size={24} />
+                <Balance amount="6.00" size={22} />
               </div>
-              <span className="st-stamp">PAID ✓</span>
-            </div>
-            <p>Customers pay straight into your wallet. 0.5% per sale.</p>
-          </article>
+            </article>
 
-          <article className="st-tile st-tile-lime">
-            <span className="st-tile-kicker">Automate</span>
-            <h2>Bills that run themselves.</h2>
-            <div className="st-tv st-tv-auto" aria-hidden="true">
-              <div className="st-tv-sub">
-                <div>
-                  <b>Bread Club</b>
-                  <span>$8.00 every week</span>
-                </div>
-                <span className="pill ok">Active</span>
+            <article className="lp-tile lp-tile-plain rv">
+              <div className="lp-tile-text">
+                <h3>Your AI gets a budget, not your keys.</h3>
+                <p>$20 a week, $5 max per order. The contract enforces it, and you can revoke it anytime.</p>
               </div>
-              <div className="st-tv-sub">
-                <div>
-                  <b>AI assistant</b>
-                  <span>$14 of $20 this week</span>
+              <div className="lp-budget" aria-hidden="true">
+                <div className="lp-budget-head">
+                  <span>Kitchen assistant</span>
+                  <b>$14 of $20</b>
                 </div>
-                <span className="st-tv-meter">
+                <span className="lp-meter">
                   <i style={{ width: "70%" }} />
                 </span>
+                <span className="lp-refused">✕ $30 order refused by the contract</span>
               </div>
-              <span className="st-tv-refused">✕ $30 order refused by the contract</span>
-            </div>
-            <p>Subscriptions and AI budgets, with hard limits you control.</p>
-          </article>
+            </article>
 
-          <article className="st-tile st-tile-light">
-            <span className="st-tile-kicker">Own it</span>
-            <h2>Only you hold the key.</h2>
-            <div className="st-tv st-tv-key">
-              <span className="st-tv-keyicon" aria-hidden="true">
-                <KeyIcon size={30} />
-              </span>
-              <a className="st-tv-receipt" href={EXPLORER} target="_blank" rel="noreferrer">
-                <span>Receipt #1 · Block 3,947,023</span>
-                <b>
-                  Check it on Aevum <ExternalIcon size={13} />
-                </b>
+            <article className="lp-tile lp-tile-wide lp-tile-plain lp-tile-receipt rv">
+              <div className="lp-tile-text">
+                <h3>Every payment is a receipt.</h3>
+                <p>
+                  No owner, no back door. Only your key can move your money, and every payment is public on Aevum.{" "}
+                  <a href={EXPLORER} target="_blank" rel="noreferrer">
+                    See a real one <ExternalIcon size={13} />
+                  </a>
+                </p>
+              </div>
+              <a className="lp-receipt" href={EXPLORER} target="_blank" rel="noreferrer" aria-label="A real AevumPay receipt on the Aevum explorer">
+                <span className="lp-receipt-top">
+                  <span>@aevumcafe</span>
+                  <span>Confirmed</span>
+                </span>
+                <span className="lp-receipt-amt">
+                  −0.50 <small>tUSD8</small>
+                </span>
+                <span className="lp-receipt-rows">
+                  <span>
+                    <i>Block</i> 3,947,023
+                  </span>
+                  <span>
+                    <i>Tx</i> 0xf6f4…049b
+                  </span>
+                  <span>
+                    <i>Network fee</i> $0.00
+                  </span>
+                </span>
               </a>
-            </div>
-            <p>Your key lives on your device. Every payment is a public receipt.</p>
-          </article>
+            </article>
+          </div>
         </div>
       </section>
 
-      {/* ---------------- the ending: claim a name ---------------- */}
-      <section className="st-claim" id="claim">
-        <div className="st-wrap st-claim-inner">
-          <h2>
-            Your <span>@name</span> is waiting.
-          </h2>
-          <p>Free to claim. Ready in a minute.</p>
+      {/* ---------------- claim a name ---------------- */}
+      <section className="lp-claim" id="claim" aria-labelledby="claim-h">
+        <div className="lp-wrap lp-claim-in">
+          <div className="rv">
+            <span className="lp-kicker">Free to claim</span>
+            <h2 id="claim-h" className="lp-h2">
+              Your <span className="lp-at">@name</span> is waiting.
+            </h2>
+          </div>
           <form
-            className="st-claim-form"
+            className="lp-claim-form rv"
             onSubmit={(e) => {
               e.preventDefault();
               router.push(claimName ? `/signup?username=${encodeURIComponent(claimName)}` : "/signup");
@@ -329,7 +293,7 @@ export function Landing() {
             <label htmlFor="claim-name" className="sr-only">
               Your username
             </label>
-            <span className="st-claim-at">@</span>
+            <span className="lp-claim-at">@</span>
             <input
               id="claim-name"
               value={claim}
@@ -340,39 +304,28 @@ export function Landing() {
               spellCheck={false}
               maxLength={24}
             />
-            <button type="submit" className="st-btn st-btn-lime">
+            <button type="submit" className="lp-btn lp-btn-lime">
               Claim it
             </button>
           </form>
-          <Link href="/signup" className="st-claim-shop">
+          <Link href="/signup" className="lp-claim-shop rv">
             Running a business? Open a shop →
           </Link>
-          <ul className="st-facts">
-            <li>
-              <b>$0.00</b> gas
-            </li>
-            <li>
-              <b>0.5%</b> for shops
-            </li>
-            <li>
-              <b>$0</b> between people
-            </li>
-          </ul>
         </div>
       </section>
 
-      <footer className="st-footer">
-        <div className="st-wrap st-footer-grid">
-          <div className="st-footer-brand">
-            <Link href="/" className="st-brand">
-              <span className="st-mark st-mark-lime">
-                <LogoMark size={26} />
+      <footer className="lp-footer">
+        <div className="lp-wrap lp-footer-grid">
+          <div className="lp-footer-brand">
+            <Link href="/" className="lp-brand">
+              <span className="lp-mark">
+                <LogoMark size={20} />
               </span>
               AevumPay
             </Link>
             <p>Payments by @name, on QDay Aevum.</p>
-            <a className="st-social" href={X_URL} target="_blank" rel="noreferrer" aria-label="AevumPay on X (@Love_Light_11)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <a className="lp-social" href={X_URL} target="_blank" rel="noreferrer" aria-label="AevumPay on X (@Love_Light_11)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43z" />
               </svg>
               @Love_Light_11
@@ -380,9 +333,9 @@ export function Landing() {
           </div>
           <nav aria-label="Product">
             <b>Product</b>
-            <a href="#story">How it works</a>
+            <a href="#how">How it works</a>
+            <a href="#why">Why AevumPay</a>
             <Link href="/signup">Open a shop</Link>
-            <Link href="/signup">Subscriptions</Link>
           </nav>
           <nav aria-label="Account">
             <b>Account</b>
@@ -412,295 +365,99 @@ export function Landing() {
             </a>
           </nav>
         </div>
-        <div className="st-wrap st-footer-fine">
-          <span>Aevum Builder Challenge #1</span>
+        <div className="lp-wrap lp-bigword" aria-hidden="true">
+          AevumPay
+        </div>
+        <div className="lp-wrap lp-fine">
           <span>Testnet only. Test dollars have no real-world value.</span>
+          <a href="#top" onClick={(e) => (e.preventDefault(), window.scrollTo({ top: 0, behavior: "smooth" }))}>
+            Back to top ↑
+          </a>
         </div>
       </footer>
     </div>
   );
 }
 
-function ChipEl({ chip }: { chip: Chip }) {
-  return <span className={`st-chip st-chip-${chip.at} ${chip.tone ? `st-chip-${chip.tone}` : ""}`}>{chip.text}</span>;
-}
-
-// ---------------- the phone and its screens (the app's own components, example data) ----------------
-
-function Phone({ children }: { children: ReactNode }) {
+/** The app's lime wallet card, as it stands on the horizon. */
+function WalletCard({ name, amount }: { name: string; amount: string }) {
+  const [whole, cents] = amount.split(".");
   return (
-    <div className="st-phone">
-      <div className="st-phone-screen">{children}</div>
-    </div>
-  );
-}
-
-function Top({ children }: { children: ReactNode }) {
-  return <div className="st-top">{children}</div>;
-}
-
-function Sheet({ children }: { children: ReactNode }) {
-  return <div className="st-sheet">{children}</div>;
-}
-
-function ScreenAddress() {
-  return (
-    <>
-      <Top>
-        <span className="st-screen-title">Send</span>
-        <div className="st-big-q">Who are you paying?</div>
-      </Top>
-      <Sheet>
-        <div className="field st-warn-field">
-          <span className="k">Recipient address</span>
-          <span className="st-addr">0x71C4b8E2a9d3F05c6E1a7b44D2c9e8F3A0b19a02</span>
-        </div>
-        <p className="st-warn">One wrong character and the money is gone for good.</p>
-        <div className="rows">
-          <div className="rowk">
-            <span>Network fee</span>
-            <span>0.0012 ETH</span>
-          </div>
-        </div>
-        <span className="btn st-btn-disabled">Send</span>
-      </Sheet>
-    </>
-  );
-}
-
-function ScreenClaim() {
-  return (
-    <>
-      <Top>
-        <span className="st-screen-title">Welcome</span>
-        <div className="st-big-q">Claim your @username</div>
-      </Top>
-      <Sheet>
-        <div className="seg st-seg">
-          <span>Personal</span>
-          <span className="on">Business</span>
-        </div>
-        <div className="field">
-          <span className="k">Username</span>
-          <span className="st-field-row">
-            <b>@ada</b>
-            <span className="pill ok">Available</span>
-          </span>
-        </div>
-        <div className="field st-note">
-          <KeyIcon size={16} />
-          <span>Your wallet is created in this browser.</span>
-        </div>
-        <span className="btn">Create account</span>
-      </Sheet>
-    </>
-  );
-}
-
-function ScreenReceived() {
-  return (
-    <>
-      <Top>
-        <div className="who">
-          <Avatar name="ada" />
-          <div>
-            <div className="name">Hi, @ada</div>
-            <div className="sub">Business account</div>
-          </div>
-        </div>
-        <div className="balcard">
-          <span className="unit">Balance</span>
-          <Balance amount="12.00" size={34} />
-          <span className="unit">tUSD8</span>
-        </div>
-        <div className="st-actions">
-          <span>
-            <i>
-              <SendIcon size={13} />
-            </i>
-            Send
-          </span>
-          <span>
-            <i>
-              <RequestIcon size={13} />
-            </i>
-            Request
-          </span>
-          <span>
-            <i>
-              <BagIcon size={13} />
-            </i>
-            Store
-          </span>
-        </div>
-      </Top>
-      <Sheet>
-        <div className="st-toast">
-          <span className="st-toast-ic">
-            <CheckIcon size={13} />
-          </span>
-          <div>
-            <b>Received $12.00</b>
-            <span>from @kemi · just now</span>
-          </div>
-        </div>
-        <Row name="@kemi" sub="Received · 2 loaves" amt="+$12.00" dir="in" />
-        <Row name="@tunde" sub="Received · Croissants" amt="+$6.50" dir="in" />
-      </Sheet>
-    </>
-  );
-}
-
-function ScreenCheckout() {
-  return (
-    <>
-      <Top>
-        <div className="who">
-          <Avatar name="Ada's Bakery" />
-          <div>
-            <div className="name">Ada&apos;s Bakery</div>
-            <div className="sub">@ada</div>
-          </div>
-        </div>
-        <span className="st-product">Sourdough loaf</span>
-        <Balance amount="6.00" size={34} />
-      </Top>
-      <Sheet>
-        <div className="rows">
-          <div className="rowk">
-            <span>Paying as</span>
-            <span>@kemi</span>
-          </div>
-          <div className="rowk">
-            <span>Network fee</span>
-            <span>$0.00</span>
-          </div>
-          <div className="rowk">
-            <span>Ada receives</span>
-            <span>$5.97</span>
-          </div>
-        </div>
-        <span className="btn">Pay $6.00</span>
-      </Sheet>
-    </>
-  );
-}
-
-function ScreenSubscription() {
-  return (
-    <>
-      <Top>
-        <span className="st-screen-title">Subscriptions</span>
-        <div className="st-big-q">The Bread Club</div>
-        <span className="st-sub-price">$8.00 every week</span>
-      </Top>
-      <Sheet>
-        <div className="st-sub-card">
-          <div className="st-sub-head">
-            <b>@kemi</b>
-            <span className="pill ok">Active</span>
-          </div>
-          <div className="rows">
-            <div className="rowk">
-              <span>Next charge</span>
-              <span>Fri, 7:00 am</span>
-            </div>
-            <div className="rowk">
-              <span>Paid so far</span>
-              <span>12 weeks</span>
-            </div>
-          </div>
-        </div>
-        <div className="st-sub-card st-sub-muted">
-          <div className="st-sub-head">
-            <b>@tunde</b>
-            <span className="pill wait">Payment due</span>
-          </div>
-          <p>Retried for a few days, never charged twice.</p>
-        </div>
-      </Sheet>
-    </>
-  );
-}
-
-function ScreenAgent() {
-  return (
-    <>
-      <Top>
-        <span className="st-screen-title">Spending permissions</span>
-        <div className="balcard">
-          <span className="unit">Kitchen assistant</span>
-          <span className="bal" style={{ ["--bal-size" as string]: "28px" }}>
-            $14<span className="c">.00</span>
-          </span>
-          <span className="unit">of $20 this week</span>
-        </div>
-      </Top>
-      <Sheet>
-        <div className="st-meter">
-          <span style={{ width: "70%" }} />
-        </div>
-        <Row name="@millersupply" sub="Flour, 10 kg · by agent" amt="−$5.00" dir="out" />
-        <div className="st-refused">
-          <b>✕ $30.00 order refused</b>
-          <span>Over the $5 per-payment limit. Stopped by the contract.</span>
-        </div>
-        <span className="btn ghost">Revoke now</span>
-      </Sheet>
-    </>
-  );
-}
-
-function ScreenReceipt() {
-  return (
-    <>
-      <Top>
-        <span className="check st-check">
-          <CheckIcon size={22} />
-        </span>
-        <div className="st-receipt-amt">
-          <span>Sent to @aevumcafe</span>
-          <Balance amount="0.50" size={32} />
-        </div>
-      </Top>
-      <Sheet>
-        <div className="st-sub-head">
-          <b>Receipt #1</b>
-          <span className="pill ok">Confirmed</span>
-        </div>
-        <div className="rows">
-          <div className="rowk">
-            <span>Network</span>
-            <span>Aevum testnet</span>
-          </div>
-          <div className="rowk">
-            <span>Block</span>
-            <span className="mono">3,947,023</span>
-          </div>
-          <div className="rowk">
-            <span>Tx</span>
-            <span className="mono">0xf6f4…049b</span>
-          </div>
-          <div className="rowk">
-            <span>Network fee</span>
-            <span>$0.00</span>
-          </div>
-        </div>
-        <span className="btn ghost">View on explorer</span>
-      </Sheet>
-    </>
-  );
-}
-
-function Row({ name, sub, amt, dir }: { name: string; sub: string; amt: string; dir: "in" | "out" }) {
-  return (
-    <div className="txrow st-row">
-      <Avatar name={name} />
-      <div className="min0">
-        <div className="t">{name}</div>
-        <div className="s">{sub}</div>
+    <div className="lp-card">
+      <div className="lp-card-row">
+        <span className="lp-card-title">AevumPay</span>
+        <span className="lp-card-tag">tUSD8</span>
       </div>
-      <span className={`amt ${dir}`}>{amt}</span>
+      <div>
+        <span className="lp-card-label">Balance</span>
+        <span className="lp-card-bal">
+          ${whole}
+          <span>.{cents}</span>
+        </span>
+      </div>
+      <div className="lp-card-row">
+        <b>@{name}</b>
+        <span>Aevum testnet</span>
+      </div>
     </div>
   );
+}
+
+function Step({ n, tone, title, text, children }: { n: string; tone: "moss" | "lime" | "dusk"; title: string; text: string; children: ReactNode }) {
+  return (
+    <article className={`lp-step lp-step-${tone} rv`}>
+      <span className="lp-step-n">{n}</span>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      <div className="lp-step-art" aria-hidden="true">
+        {children}
+      </div>
+      <Link href="/signup" className="lp-step-go" aria-label={`${title} Create an account`}>
+        <ArrowRightIcon size={16} />
+      </Link>
+    </article>
+  );
+}
+
+function Note({ icon, title, sub }: { icon?: ReactNode; title: string; sub: string }) {
+  return (
+    <div className="lp-note">
+      <span className="lp-note-ic">{icon ?? <LogoMark size={13} />}</span>
+      <div>
+        <b>{title}</b>
+        <span>{sub}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Fade each `.rv` block up as it scrolls into view. Off (everything visible) without JS or with reduced motion. */
+function useReveal() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const items = Array.from(el.querySelectorAll<HTMLElement>(".rv"));
+    const vh = window.innerHeight;
+    // Whatever is already on screen shows straight away (staggered), the rest waits for its turn.
+    items.forEach((it) => {
+      const top = it.getBoundingClientRect().top;
+      if (top > vh) it.classList.add("rv-wait");
+    });
+    el.classList.add("lp-anim");
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.remove("rv-wait");
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    items.forEach((it) => it.classList.contains("rv-wait") && io.observe(it));
+    return () => io.disconnect();
+  }, []);
+  return ref;
 }

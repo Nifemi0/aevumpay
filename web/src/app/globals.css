@@ -702,3 +702,26 @@ html, body { overflow-x: clip; }
 .hint.center { text-align: center; }
 label.btn { cursor: pointer; }
 .pillfield .linkbtn:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------------- notifications ---------------- */
+.row-sm { display: flex; align-items: center; gap: var(--sp-2); }
+.round.bell { position: relative; }
+.bell-dot {
+  position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--lime); box-shadow: 0 0 0 2px var(--frame);
+}
+.band-line { margin: 0; color: var(--on-frame-2); font-size: var(--text-sm); text-align: center; }
+.alerts-prompt {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center;
+  padding: 14px; border-radius: var(--r-md); background: var(--card); color: var(--on-card);
+}
+.alerts-prompt .ic { width: 40px; height: 40px; border-radius: 50%; background: var(--on-card); color: var(--card); display: grid; place-items: center; }
+.alerts-prompt b { font-family: var(--font-display); font-size: var(--text-md); }
+.alerts-prompt span { font-size: var(--text-sm); color: var(--on-card-2); }
+.alerts-prompt .btn { background: var(--on-card); color: var(--card); }
+.alerts-prompt .error-text { color: var(--out); }
+@media (max-width: 380px) { .alerts-prompt { grid-template-columns: auto minmax(0, 1fr); } .alerts-prompt .btn { grid-column: 1 / -1; width: 100%; } }
+.note-row { position: relative; }
+.note-row.fresh { box-shadow: inset 3px 0 0 var(--in); }
+.note-dot { position: absolute; top: 10px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--in); }
+.setrow .pill { margin-left: 6px; vertical-align: 1px; }

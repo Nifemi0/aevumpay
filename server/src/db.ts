@@ -64,14 +64,23 @@ export interface PayRequest {
   payments: RequestPayment[];
 }
 
+/** A browser or phone that asked for payment alerts (Web Push). See push.ts. */
+export interface PushSub {
+  userId: string;
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+  createdAt: number;
+}
+
 export interface Db {
   users: User[];
   sessions: Session[];
   grants: Grant[];
   requests: PayRequest[];
+  pushSubs: PushSub[];
 }
 
-let db: Db = { users: [], sessions: [], grants: [], requests: [] };
+let db: Db = { users: [], sessions: [], grants: [], requests: [], pushSubs: [] };
 let dbPath = "./data/db.json";
 
 export function loadDb(path: string): void {
@@ -83,9 +92,10 @@ export function loadDb(path: string): void {
       db.sessions ??= [];
       db.grants ??= [];
       db.requests ??= [];
+      db.pushSubs ??= [];
     } catch (e) {
       console.warn(`[db] failed to read ${path}, starting empty:`, (e as Error).message);
-      db = { users: [], sessions: [], grants: [], requests: [] };
+      db = { users: [], sessions: [], grants: [], requests: [], pushSubs: [] };
     }
   }
 }
@@ -152,4 +162,22 @@ export function findRequest(id: string): PayRequest | undefined {
 
 export function requestsOf(ownerId: string, limit = 50): PayRequest[] {
   return db.requests.filter((r) => r.ownerId === ownerId).slice(-limit).reverse();
+}
+
+/** Save (or refresh) a device's alert subscription. One entry per endpoint. */
+export function savePushSub(sub: PushSub): void {
+  db.pushSubs = db.pushSubs.filter((s) => s.endpoint !== sub.endpoint);
+  db.pushSubs.push(sub);
+  saveDb();
+}
+
+/** Forget a device. With `userId`, only if it belongs to that user. */
+export function removePushSub(endpoint: string, userId?: string): void {
+  const before = db.pushSubs.length;
+  db.pushSubs = db.pushSubs.filter((s) => s.endpoint !== endpoint || (userId !== undefined && s.userId !== userId));
+  if (db.pushSubs.length !== before) saveDb();
+}
+
+export function pushSubsOf(userId: string): PushSub[] {
+  return db.pushSubs.filter((s) => s.userId === userId);
 }

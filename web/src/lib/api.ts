@@ -515,6 +515,10 @@ export const api = {
   subscriptions: () => request<{ asSubscriber: Subscription[]; asMerchant: Subscription[] }>("GET", "/subscriptions"),
   /** Local development chain only: mint MockUSD8. The testnet server refuses it. */
   faucet: (amount = "100") => request<{ minted: string }>("POST", "/dev/faucet", { amount }),
+  /** Payment alerts (Web Push). `pushKey` 404s when the server has alerts off. */
+  pushKey: () => request<{ key: string }>("GET", "/push/key"),
+  pushSubscribe: (subscription: PushSubscriptionJSON) => request<{ ok: true }>("POST", "/push/subscribe", { subscription }),
+  pushUnsubscribe: (endpoint: string) => request<{ ok: true }>("POST", "/push/unsubscribe", { endpoint }),
   grantStatus: () => request<GrantStatus>("GET", "/grant"),
   claimGrant: () => request<{ amount: string; txHash: string; explorer: string }>("POST", "/grant"),
 };

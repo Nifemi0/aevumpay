@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useCallback } from "react";
 import { Landing } from "@/components/Landing";
-import { ActivityIcon, ArrowRightIcon, DownCircleIcon, PlusIcon, ScanIcon, UpCircleIcon } from "@/components/Icons";
+import { ActivityIcon, ArrowRightIcon, BellIcon, DownCircleIcon, PlusIcon, ScanIcon, UpCircleIcon } from "@/components/Icons";
 import { TopUp } from "@/components/TopUp";
 import { TxRow, TxSkeleton } from "@/components/TxRow";
 import { Avatar, Balance, ErrorBox, MoneyCard, Screen } from "@/components/ui";
 import { AEVUM_CHAIN_ID, api, type User } from "@/lib/api";
 import { moneyText } from "@/lib/format";
+import { seenBlock } from "@/lib/seen";
 import { useLoad, useSession } from "@/lib/session";
 
 export default function IndexPage() {
@@ -34,6 +35,9 @@ function Home({ user }: { user: User }) {
   }, []);
 
   const payments = activity.data?.payments ?? [];
+  // A dot on the bell for money that arrived since Notifications was last opened.
+  const seen = seenBlock(user.id);
+  const unread = payments.some((p) => p.direction === "in" && p.blockNumber > seen);
   const offAevum = chainId !== null && chainId !== AEVUM_CHAIN_ID;
   const network = chainId === AEVUM_CHAIN_ID ? "Aevum testnet" : offAevum ? "Development chain" : "";
 
@@ -50,9 +54,15 @@ function Home({ user }: { user: User }) {
                 <div className="name">{user.username}</div>
               </div>
             </Link>
-            <Link href="/scan" className="round" aria-label="Scan a QR code to pay">
-              <ScanIcon size={20} />
-            </Link>
+            <div className="row-sm">
+              <Link href="/scan" className="round" aria-label="Scan a QR code to pay">
+                <ScanIcon size={20} />
+              </Link>
+              <Link href="/notifications" className="round bell" aria-label={unread ? "Notifications, new payments" : "Notifications"}>
+                <BellIcon size={20} />
+                {unread && <span className="bell-dot" aria-hidden="true" />}
+              </Link>
+            </div>
           </div>
           <MoneyCard
             title="AevumPay"

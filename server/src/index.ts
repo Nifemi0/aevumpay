@@ -45,6 +45,7 @@ import { claimGrant, grantStatus, grantWallet, GrantError } from "./grant";
 import { expectBlock, onChainEvent, paymentsFor, startIndexer } from "./indexer";
 import { cached, forget, touch } from "./cache";
 import { openStream, push } from "./live";
+import { alertAddress, parseSubscription, pushEnabled, vapidPublicKey } from "./push";
 import { openApi } from "./openapi";
 import { mountMcp } from "./mcp";
 import {
@@ -56,7 +57,7 @@ import {
   REQUEST_ID,
   RequestError,
 } from "./requests";
-import { findRequest, requestsOf, type PayRequest } from "./db";
+import { findRequest, removePushSub, requestsOf, savePushSub, type PayRequest } from "./db";
 
 loadDb(DB_PATH);
 
@@ -1042,6 +1043,29 @@ mountMcp(app, {
  * amount, txHash} when money moves to or from you, and `change` {kind, txHash} for anything else
  * that involves you (an allowance, a subscription, your store).
  */
+/** Payment alerts (Web Push): the key a browser subscribes with, or 404 when alerts are off. */
+app.get("/push/key", (_req, res) => {
+  if (!pushEnabled) return res.status(404).json({ error: "payment alerts are off on this server" });
+  res.json({ key: vapidPublicKey });
+});
+
+/** Turn on alerts for this device: `{ subscription }` as `PushManager.subscribe()` returned it. */
+app.post("/push/subscribe", auth, (req, res) => {
+  if (!pushEnabled) return res.status(404).json({ error: "payment alerts are off on this server" });
+  const sub = parseSubscription(req.body?.subscription);
+  if (!sub) return res.status(400).json({ error: "invalid subscription" });
+  savePushSub({ ...sub, userId: me(req).id, createdAt: Date.now() });
+  res.json({ ok: true });
+});
+
+/** Turn off alerts for this device: `{ endpoint }`. */
+app.post("/push/unsubscribe", auth, (req, res) => {
+  const endpoint = req.body?.endpoint;
+  if (typeof endpoint !== "string") return res.status(400).json({ error: "endpoint required" });
+  removePushSub(endpoint, me(req).id);
+  res.json({ ok: true });
+});
+
 app.get("/events", auth, (req, res) => {
   openStream(me(req).address, res);
 });
@@ -1069,6 +1093,19 @@ onChainEvent((e) => {
       };
       push(payer, "payment", msg);
       push(payee, "payment", msg);
+      // A payment alert on the payee's phone or computer, even with the app closed (push.ts).
+      if (payer.toLowerCase() !== payee.toLowerCase()) {
+        const fee = e.args.fee as bigint;
+        const sale = (e.args.productId as bigint) !== 0n;
+        const got = Number(formatUnits((e.args.amount as bigint) - (sale ? fee : 0n), 6)).toFixed(2);
+        const from = payerUsername ? `@${payerUsername}` : `${payer.slice(0, 6)}…${payer.slice(-4)}`;
+        alertAddress(payee, {
+          title: sale ? `New sale: +$${got}` : `+$${got} from ${from}`,
+          body: sale ? `${from} bought from your store. Tap to see the receipt.` : "Tap to see the receipt.",
+          url: `/receipt/${msg.id}`,
+          tag: `pay-${msg.id}`,
+        });
+      }
     });
   } else {
     for (const a of e.addresses) push(a, "change", { kind: e.name, txHash: e.txHash });
