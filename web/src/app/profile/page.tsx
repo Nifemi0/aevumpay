@@ -1,9 +1,9 @@
 "use client";
 
-import { ExternalIcon, KeyIcon, LogoutIcon } from "@/components/Icons";
-import Link from "next/link";
+import { ChevronIcon, ExternalIcon, KeyIcon, LogoutIcon, RepeatIcon, ShieldIcon } from "@/components/Icons";
 import { useState } from "react";
-import { Avatar, CopyButton, ErrorBox, Loading, NavRow, Screen, SubmitButton , CheckingSession } from "@/components/ui";
+import { Avatar, CheckingSession, CopyButton, ErrorBox, NavRow, Screen, SetRow, SubmitButton } from "@/components/ui";
+import { shortAddr } from "@/lib/format";
 import { AEVUM_CHAIN_ID } from "@/lib/api";
 import { useRequireUser, useSession } from "@/lib/session";
 
@@ -17,62 +17,58 @@ export default function ProfilePage() {
   return (
     <Screen
       tabs={{ business: user.role === "business" }}
-      bandClass="center"
       band={
         <>
-          <div style={{ width: "100%" }}>
-            <NavRow title="Profile" back="/" />
-          </div>
-          <Avatar name={user.username} size="xl" />
-          <div style={{ display: "grid", gap: 2, paddingBottom: 6 }}>
-            <span style={{ fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 600 }}>@{user.username}</span>
-            <span style={{ fontSize: 13, opacity: 0.8 }}>{user.role === "business" ? "Business account" : "Personal account"}</span>
+          <NavRow title="Profile" back={false} />
+          <div className="lcard">
+            <div className="lcard-row">
+              <span className="lcard-title">AevumPay</span>
+              <span className="lcard-tag">{user.role === "business" ? "Business" : "Personal"}</span>
+            </div>
+            <div className="who">
+              <Avatar name={user.username} size="xl" />
+              <div className="stack-xs min0">
+                <span className="profile-name">@{user.username}</span>
+                <span className="lcard-foot">{onAevum ? "QDay Aevum testnet" : chainId ? `Development chain ${chainId}` : "…"} · tUSD8</span>
+              </div>
+            </div>
+            <div className="lcard-row">
+              <span className="lcard-foot mono">{shortAddr(user.address)}</span>
+              <CopyButton text={user.address} label="Copy wallet address" className="round" />
+            </div>
           </div>
         </>
       }
     >
-      <div style={{ display: "grid", gap: 6 }}>
-        <span className="k" style={{ paddingInline: 4 }}>
-          Wallet address
-        </span>
-        <div className="copyfield">
-          <span className="v">{user.address}</span>
-          <CopyButton text={user.address} label="Copy wallet address" />
+      <div className="stack-sm">
+        <div className="section-head">
+          <h2>Your money</h2>
         </div>
-      </div>
-      <div className="rows">
-        <div className="rowk">
-          <span>Network</span>
-          <span>{onAevum ? "QDay Aevum testnet" : chainId ? `Development chain ${chainId}` : "…"}</span>
-        </div>
-        <div className="rowk">
-          <span>Currency</span>
-          <span>tUSD8 · USD stablecoin</span>
-        </div>
+        <SetRow href="/allowances" icon={<ShieldIcon size={18} />} title="Spending permissions" sub="What agents and subscriptions may spend" />
+        <SetRow href="/subscriptions" icon={<RepeatIcon size={18} />} title="Subscriptions" sub="Plans you pay for" />
         {onAevum && (
-          <div className="rowk">
-            <span>Explorer</span>
-            <a href={`https://explorer-test.qday.info/address/${user.address}`} target="_blank" rel="noreferrer" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
-              Open <ExternalIcon size={13} />
-            </a>
-          </div>
+          <a className="setrow" href={`https://explorer-test.qday.info/address/${user.address}`} target="_blank" rel="noreferrer">
+            <span className="ic" aria-hidden="true">
+              <ExternalIcon size={18} />
+            </span>
+            <span className="stack-xs min0">
+              <span className="t">See your wallet on the explorer</span>
+              <span className="s">Opens explorer-test.qday.info</span>
+            </span>
+            <span className="chev" aria-hidden="true">
+              <ChevronIcon size={18} />
+            </span>
+          </a>
         )}
       </div>
-      <div className="rows">
-        <Link href="/allowances" className="rowk" style={{ textDecoration: "none" }}>
-          <span>Spending permissions</span>
-          <span>Agents and limits ›</span>
-        </Link>
-        <Link href="/subscriptions" className="rowk" style={{ textDecoration: "none" }}>
-          <span>Subscriptions</span>
-          <span>Manage ›</span>
-        </Link>
+      <div className="section-head">
+        <h2>Security</h2>
       </div>
       <KeyExport />
       <div className="grow" />
       <button
         type="button"
-        className="btn ghost"
+        className="btn danger"
         onClick={async () => {
           // Full navigation, so this signed-in screen doesn't first bounce to /login?next=/profile.
           await logout();
@@ -98,14 +94,14 @@ function KeyExport() {
   if (key) {
     return (
       <div className="card">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-          <h3 style={{ fontSize: 16, fontWeight: 600 }}>Your private key</h3>
+        <div className="spread">
+          <h3 className="card-title">Your private key</h3>
           <CopyButton text={key} label="Copy private key" className="linkbtn">
             Copy
           </CopyButton>
         </div>
         <div className="codebox">{key}</div>
-        <p className="hint" style={{ color: "var(--out)" }}>
+        <p className="hint text-out">
           Anyone with this key controls your wallet. Never share it. Store it somewhere offline.
         </p>
         <button type="button" className="btn ghost" onClick={() => setKey(null)}>
@@ -117,17 +113,17 @@ function KeyExport() {
 
   return (
     <div className="card">
-      <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-        <span style={{ color: "var(--ink-2)", marginTop: 2 }}>
-          <KeyIcon size={18} />
+      <div className="keynote">
+        <span className="keynote-ic">
+          <KeyIcon size={16} />
         </span>
-        <p style={{ fontSize: 13.5, color: "var(--ink-2)" }}>
+        <p>
           Your key was created in this browser and is stored encrypted with your password. AevumPay keeps a locked backup it can&apos;t open, so it can&apos;t move your money.
         </p>
       </div>
       {open ? (
         <form
-          style={{ display: "grid", gap: 10 }}
+          className="stack"
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BagIcon, ExternalIcon, PlusIcon, StoreIcon } from "@/components/Icons";
-import { Balance, CopyButton, ErrorBox, Loading, NavRow, Screen, SubmitButton, Who , CheckingSession } from "@/components/ui";
+import { BagIcon, ExternalIcon, PlusIcon, RepeatIcon, StoreIcon } from "@/components/Icons";
+import { Balance, CheckingSession, CopyButton, ErrorBox, Loading, NavRow, Screen, SubmitButton } from "@/components/ui";
 import { ApiError, api, type User } from "@/lib/api";
 import { cleanAmount, isPositiveAmount, moneyText, subAmounts, sumAmounts } from "@/lib/format";
 import { parseUnits } from "viem";
@@ -37,25 +37,48 @@ function MyStore({ user }: { user: User }) {
       tabs={{ business: user.role === "business" }}
       band={
         <>
-          <NavRow title="Store" back="/" />
-          <Who name={s.name} sub={`@${user.username}`} size="lg" />
-          <div className="balcard" style={{ textAlign: "left", gridTemplateColumns: "1fr auto", alignItems: "end" }}>
-            <div style={{ display: "grid", gap: 6 }}>
-              <span className="unit">Store sales · after 0.5% fee</span>
-              <Balance amount={sumAmounts(sales.map((p) => subAmounts(p.amount, p.fee)))} size={32} />
+          <NavRow title="Store" back={false} />
+          <div className="lcard">
+            <div className="lcard-row">
+              <span className="lcard-title">{s.name}</span>
+              <span className="lcard-tag">
+                {sales.length} order{sales.length === 1 ? "" : "s"}
+              </span>
             </div>
-            <span style={{ fontSize: 13, fontWeight: 600 }}>
-              {sales.length} order{sales.length === 1 ? "" : "s"}
-            </span>
+            <div className="stack-xs">
+              <span className="lcard-label">Sales, after the 0.5% fee</span>
+              <Balance amount={sumAmounts(sales.map((p) => subAmounts(p.amount, p.fee)))} />
+            </div>
+            <div className="lcard-row">
+              <span className="lcard-foot mono">{shopLink.replace(/^https?:\/\//, "")}</span>
+              <CopyButton text={shopLink} label="Copy shop link" />
+            </div>
           </div>
+          <nav className="actionbar" aria-label="Store actions">
+            <button type="button" onClick={() => setAdding(true)}>
+              <span className="ic">
+                <PlusIcon size={22} />
+              </span>
+              Product
+            </button>
+            <a href="#plans">
+              <span className="ic">
+                <RepeatIcon size={22} />
+              </span>
+              Plans
+            </a>
+            <Link href={`/shop/${user.username}`}>
+              <span className="ic">
+                <ExternalIcon size={20} />
+              </span>
+              View shop
+            </Link>
+          </nav>
         </>
       }
     >
       <div className="section-head">
         <h2>Products</h2>
-        <Link href={`/shop/${user.username}`} className="textlink" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
-          View shop <ExternalIcon size={13} />
-        </Link>
       </div>
       <ErrorBox>{store.error}</ErrorBox>
       {s.products.length ? (
@@ -65,7 +88,7 @@ function MyStore({ user }: { user: User }) {
               <span className="img">
                 <BagIcon size={18} />
               </span>
-              <div style={{ minWidth: 0 }}>
+              <div className="min0">
                 <div className="n">{p.name}</div>
                 <div className="p">
                   {moneyText(p.price)}
@@ -98,16 +121,10 @@ function MyStore({ user }: { user: User }) {
           }}
         />
       ) : (
-        <>
-          <div className="copyfield">
-            <span className="v">{shopLink.replace(/^https?:\/\//, "")}</span>
-            <CopyButton text={shopLink} label="Copy shop link" />
-          </div>
-          <button type="button" className="btn" onClick={() => setAdding(true)}>
-            <PlusIcon size={17} />
-            Add product
-          </button>
-        </>
+        <button type="button" className="btn ghost" onClick={() => setAdding(true)}>
+          <PlusIcon size={17} />
+          Add product
+        </button>
       )}
       <StorePlans user={user} />
     </Screen>
@@ -139,7 +156,7 @@ function AddProduct({ onAdded, onCancel }: { onAdded: () => void; onCancel: () =
 
   return (
     <form onSubmit={onSubmit} className="card">
-      <h3 style={{ fontSize: 17, fontWeight: 600 }}>New product</h3>
+      <h3 className="card-title">New product</h3>
       <div className="field">
         <label htmlFor="pname">Name</label>
         <input id="pname" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Sourdough loaf" required autoFocus />
@@ -191,24 +208,26 @@ function CreateStore({ user, onCreated, loadError }: { user: User; onCreated: ()
       tabs={{ business: user.role === "business" }}
       band={
         <>
-          <NavRow title="Store" back="/" />
-          <div style={{ display: "grid", gap: 8, paddingBottom: 8 }}>
-            <span className="round" style={{ width: 48, height: 48 }}>
-              <StoreIcon size={22} />
-            </span>
-            <h1 style={{ fontSize: 28, fontWeight: 600 }}>Open your store</h1>
-            <p style={{ opacity: 0.85 }}>Customers pay you in tUSD8 straight to your wallet. No fees, no middleman.</p>
+          <NavRow title="Store" back={false} />
+          <div className="lcard">
+            <div className="lcard-row">
+              <span className="lcard-title">Open your store</span>
+              <span className="round" aria-hidden="true">
+                <StoreIcon size={18} />
+              </span>
+            </div>
+            <span className="lcard-foot wrap">Customers pay you in tUSD8 straight to your wallet. No fees, no middleman.</span>
           </div>
         </>
       }
     >
-      <form onSubmit={onSubmit} style={{ display: "contents" }}>
+      <form onSubmit={onSubmit} className="contents">
         <ErrorBox>{realError}</ErrorBox>
         <div className="field">
           <label htmlFor="sname">Store name</label>
           <input id="sname" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Bola's Bakery" required />
         </div>
-        <p className="hint" style={{ marginTop: -6, paddingInline: 4 }}>
+        <p className="hint">
           Your shop will live at /shop/{user.username}.
         </p>
         <ErrorBox>{error}</ErrorBox>

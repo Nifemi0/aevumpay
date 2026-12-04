@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { KeyIcon } from "@/components/Icons";
-import { ErrorBox, Loading, NavRow, Screen, Spinner , CheckingSession } from "@/components/ui";
+import { Balance, CheckingSession, ErrorBox, Loading, MoneyCard, NavRow, Screen, Spinner } from "@/components/ui";
 import { api, type AgentAllowance, type User } from "@/lib/api";
 import { agentName } from "@/lib/agentNames";
 import { dateText, moneyText, shortAddr } from "@/lib/format";
@@ -62,13 +62,9 @@ function Allowances({ user }: { user: User }) {
       band={
         <>
           <NavRow title="Spending permissions" back="/profile" />
-          <div className="balcard">
-            <span className="unit">AevumPay may draw up to</span>
-            <span className="bal" style={{ ["--bal-size" as string]: "34px" }}>
-              {moneyText(approved)}
-            </span>
-            <span className="unit">for your agents and subscriptions</span>
-          </div>
+          <MoneyCard title="Draw limit" tag={`${allowances.filter((a) => a.status === "active").length} active`} label="AevumPay may draw up to" foot="For your agents and subscriptions, never more">
+            <Balance amount={approved} />
+          </MoneyCard>
         </>
       }
     >
@@ -84,7 +80,7 @@ function Allowances({ user }: { user: User }) {
       {list.loading && !list.data ? (
         <Loading />
       ) : allowances.length ? (
-        <div className="list" style={{ gap: 12 }}>
+        <div className="list">
           {allowances.map((a) => (
             <AllowanceCard key={a.agent} a={a} busy={busy === a.agent} onRevoke={() => revoke(a.agent)} />
           ))}
@@ -99,11 +95,11 @@ function Allowances({ user }: { user: User }) {
       )}
 
       <div className="grow" />
-      <button type="button" className="btn ghost" disabled={busy !== null || approved === "0" || approved === "0.0"} onClick={revokeAll}>
+      <button type="button" className="btn danger" disabled={busy !== null || approved === "0" || approved === "0.0"} onClick={revokeAll}>
         {busy === "all" ? <Spinner /> : null}
         Stop all automatic spending
       </button>
-      <p className="hint" style={{ textAlign: "center", marginTop: -4 }}>
+      <p className="hint center">
         Sets the draw limit to $0. Agents and subscriptions stop until you approve again.
       </p>
     </Screen>
@@ -114,23 +110,23 @@ function AllowanceCard({ a, busy, onRevoke }: { a: AgentAllowance; busy: boolean
   const name = agentName(a.agent) ?? "Agent";
   const pct = Math.min(100, (Number(a.spent) / Number(a.budget)) * 100 || 0);
   return (
-    <div className="card" style={{ gap: 10 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontWeight: 600 }}>{name}</div>
+    <div className="card">
+      <div className="spread">
+        <div className="min0">
+          <div className="card-title">{name}</div>
           <div className="mono hint">{shortAddr(a.agent)}</div>
         </div>
         {a.status === "active" ? <span className="pill ok">Active</span> : <span className="pill bad">{a.status === "expired" ? "Expired" : "Revoked"}</span>}
       </div>
       <div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+        <div className="spread text-sm">
           <span>
             {moneyText(a.spent)} of {moneyText(a.budget)} spent
           </span>
           <span className="hint">{moneyText(a.remaining)} left</span>
         </div>
-        <div style={{ height: 8, borderRadius: 99, background: "var(--lime-wash)", marginTop: 6, overflow: "hidden" }}>
-          <div style={{ width: `${pct}%`, height: "100%", background: "var(--btn)" }} />
+        <div className="meter" role="progressbar" aria-label="Budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
+          <span style={{ width: `${pct}%` }} />
         </div>
       </div>
       <div className="rows">
@@ -148,7 +144,7 @@ function AllowanceCard({ a, busy, onRevoke }: { a: AgentAllowance; busy: boolean
         </div>
       </div>
       {a.status === "active" && (
-        <button type="button" className="btn ghost" onClick={onRevoke} disabled={busy}>
+        <button type="button" className="btn danger" onClick={onRevoke} disabled={busy}>
           {busy ? <Spinner /> : null}
           Revoke now
         </button>

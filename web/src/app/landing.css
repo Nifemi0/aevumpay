@@ -1,4 +1,4 @@
-/* Landing page. Desktop: "A day with Ada" in seven scenes. Phones/tablets: live send card + four tiles. Posters, not an article: a big headline, one line,
+/* Landing page, card-first: dark frame scenes alternate with light panels. Desktop: "A day with Ada" in seven scenes. Phones/tablets: live send card + four tiles. Posters, not an article: a big headline, one line,
  * and the real app on a phone with the key fact floating beside it. Brand: lime band + forest ink. */
 .page { min-height: 100dvh; background: var(--page); }
 .st { color: var(--ink); --st-end-bg: #152709; --st-end-ink: #e9f3dc; --st-lime: #b8e77f; --st-chip-dark: #152709; }
@@ -115,7 +115,7 @@
 .st-kicker { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; display: inline-flex; gap: 10px; align-items: baseline; opacity: 0.7; }
 .st-kicker b { font-family: var(--font-display); font-size: 14px; }
 .st-hl { background: linear-gradient(transparent 58%, var(--st-lime) 58%, var(--st-lime) 92%, transparent 92%); padding-inline: 2px; }
-.st-scene-lime .st-hl { background: linear-gradient(transparent 58%, var(--sheet) 58%, var(--sheet) 92%, transparent 92%); }
+.st-scene-lime .st-hl { background: linear-gradient(transparent 58%, #3d5a22 58%, #3d5a22 92%, transparent 92%); }
 @media (prefers-color-scheme: dark) { .st-hl { background: linear-gradient(transparent 58%, #3d5a22 58%, #3d5a22 92%, transparent 92%); } }
 
 /* ---------------- hero extras ---------------- */
@@ -262,7 +262,7 @@
   .st-lede { font-size: 21px; }
 
   .st-scene { min-height: min(920px, 100svh); display: grid; align-items: center; padding-block: 48px; }
-  .st-scene-light { background: var(--page); }
+  .st-scene-light { background: var(--panel); color: var(--ink); border-radius: 48px; }
   .st-scene-lime { background: var(--hero); color: var(--on-hero); }
   .st-scene-lime .st-blob { background: color-mix(in srgb, var(--sheet) 30%, transparent); }
   .st-scene-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; align-items: center; }

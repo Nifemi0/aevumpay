@@ -27,16 +27,18 @@ export function Unlock() {
   return (
     <Screen
       band={
-        <div style={{ display: "grid", gap: 10, paddingBlock: "18px 8px" }}>
-          <span className="round" style={{ width: 48, height: 48 }}>
-            <KeyIcon size={22} />
-          </span>
-          <h1 style={{ fontSize: 30, fontWeight: 600 }}>Unlock your wallet</h1>
-          <p style={{ opacity: 0.85 }}>Your key lives in your browser. This one doesn&apos;t have it yet, so enter your password to unlock @{user?.username}.</p>
+        <div className="lcard mt-4">
+          <div className="lcard-row">
+            <span className="lcard-title">Unlock your wallet</span>
+            <span className="round" aria-hidden="true">
+              <KeyIcon size={18} />
+            </span>
+          </div>
+          <span className="lcard-foot wrap">Your key lives in your browser. This one doesn&apos;t have it yet, so enter your password to unlock @{user?.username}.</span>
         </div>
       }
     >
-      <form onSubmit={onSubmit} style={{ display: "contents" }}>
+      <form onSubmit={onSubmit} className="contents">
         <div className="field">
           <label htmlFor="unlock-password">Password</label>
           <input id="unlock-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required autoFocus />

@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { Balance, balSize, ErrorBox, Loading, NavRow, Screen, Spinner, SubmitButton, Who , CheckingSession } from "@/components/ui";
+import { CheckingSession, ErrorBox, Loading, NavRow, Screen, Spinner, SubmitButton, Who } from "@/components/ui";
 import { ApiError, api, type PublicUser } from "@/lib/api";
 import { cleanAmount, hasBadUsernameChars, isPositiveAmount, moneyText, normUsername, shortAddr, USERNAME_CHARS_HINT } from "@/lib/format";
 import { saveLocalReceipt } from "@/lib/receipts";
@@ -84,22 +84,50 @@ function Send() {
       band={
         <>
           <NavRow title="Send" back="/" />
-          <div className="balcard">
-            <span className="unit">Available</span>
-            {balance.data ? <Balance amount={balance.data.balance} size={32} /> : <span className="bal" style={balSize(32, { opacity: 0.35 })}>$—</span>}
-          </div>
-          {found && !editingTo ? (
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, background: "color-mix(in srgb, var(--sheet) 35%, transparent)", borderRadius: 18, padding: "10px 10px 10px 12px" }}>
-              <Who name={`@${found.username}`} sub={<span className="mono">{shortAddr(found.address)}</span>} />
-              <button type="button" className="linkbtn" style={{ background: "var(--sheet)", borderColor: "transparent" }} onClick={() => setEditingTo(true)}>
-                Change
-              </button>
+          <div className="lcard">
+            <div className="lcard-row">
+              {found && !editingTo ? (
+                <>
+                  <Who name={`@${found.username}`} sub={<span className="mono">{shortAddr(found.address)}</span>} />
+                  <button type="button" className="linkbtn" onClick={() => setEditingTo(true)}>
+                    Change
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="lcard-title">Send money</span>
+                  <span className="lcard-tag">tUSD8</span>
+                </>
+              )}
             </div>
-          ) : null}
+            <div className="stack-xs">
+              <label htmlFor="amount" className="lcard-label">
+                You send
+              </label>
+              <div className="amount-big">
+                <span aria-hidden="true">$</span>
+                <input
+                  id="amount"
+                  form="send-form"
+                  inputMode="decimal"
+                  value={amount}
+                  onChange={(e) => setAmount(cleanAmount(e.target.value))}
+                  placeholder="0.00"
+                  autoFocus={Boolean(params.get("to")) && !params.get("amount")}
+                />
+              </div>
+            </div>
+            <div className="lcard-row">
+              <span className="lcard-foot">
+                Available <b>{balance.data ? moneyText(balance.data.balance) : "$—"}</b>
+              </span>
+              <span className="lcard-foot">No network fee</span>
+            </div>
+          </div>
         </>
       }
     >
-      <form onSubmit={onSubmit} style={{ display: "contents" }}>
+      <form id="send-form" onSubmit={onSubmit} className="contents">
         {(!found || editingTo) && (
           <>
             <div className="field">
@@ -116,11 +144,11 @@ function Send() {
                   placeholder="username"
                   autoFocus={!params.get("to")}
                 />
-                {lookup.state === "checking" && <Spinner size={16} label="Looking up" style={{ color: "var(--ink-3)" }} />}
+                {lookup.state === "checking" && <Spinner size={16} label="Looking up" className="muted" />}
                 {found && !self && <span className="pill ok">Found</span>}
               </div>
             </div>
-            <p className="hint" style={{ marginTop: -6, paddingInline: 4 }} aria-live="polite">
+            <p className="hint" aria-live="polite">
               {self
                 ? "That's you. Pick someone else."
                 : lookup.state === "invalid"
@@ -135,32 +163,11 @@ function Send() {
             </p>
           </>
         )}
-
-        <div className="amount-input">
-          <span>$</span>
-          <label htmlFor="amount" className="sr-only">
-            Amount in tUSD8
-          </label>
-          <input
-            id="amount"
-            inputMode="decimal"
-            value={amount}
-            onChange={(e) => setAmount(cleanAmount(e.target.value))}
-            placeholder="0.00"
-            autoFocus={Boolean(params.get("to")) && !params.get("amount")}
-          />
-        </div>
-        {over && <p className="hint" style={{ color: "var(--out)", textAlign: "center", marginTop: -6 }}>That's more than your balance.</p>}
+        {over && <p className="hint text-out">That&apos;s more than your balance.</p>}
 
         <div className="field">
           <label htmlFor="note">Note</label>
           <textarea id="note" rows={2} maxLength={80} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What's it for? (optional)" />
-        </div>
-        <div className="rows">
-          <div className="rowk">
-            <span>Network fee</span>
-            <span>$0.00 · gas covered</span>
-          </div>
         </div>
         <ErrorBox>{error}</ErrorBox>
         <div className="grow" />

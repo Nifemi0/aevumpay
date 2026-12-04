@@ -41,7 +41,7 @@ function DeskBar({ user }: { user: User | null }) {
   return (
     <div className="deskbar">
       <div className="deskbar-in">
-        <Link href="/" className="brand" style={{ textDecoration: "none" }}>
+        <Link href="/" className="brand">
           <span className="mark">
             <LogoMark size={24} />
           </span>

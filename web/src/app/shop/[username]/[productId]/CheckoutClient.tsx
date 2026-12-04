@@ -66,11 +66,15 @@ export default function CheckoutClient({ username: raw, productId, initialStore 
       band={
         <>
           <NavRow title="Checkout" back={`/shop/${username}`} />
-          <Who name={s.name} sub={`@${username}`} />
-          <div style={{ display: "grid", gap: 6, paddingBlock: "6px 4px" }}>
-            <span style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 600 }}>{product.name}</span>
-            <Balance amount={product.price} size={44} />
-            <span className="unit">tUSD8</span>
+          <div className="lcard">
+            <div className="lcard-row">
+              <Who name={s.name} sub={`@${username}`} />
+              <span className="lcard-tag">tUSD8</span>
+            </div>
+            <div className="stack-xs">
+              <span className="lcard-label">{product.name}</span>
+              <Balance amount={product.price} />
+            </div>
           </div>
         </>
       }
@@ -112,7 +116,7 @@ export default function CheckoutClient({ username: raw, productId, initialStore 
           </Link>
         </>
       ) : own ? (
-        <p className="hint" style={{ textAlign: "center" }}>
+        <p className="hint center">
           This is your product. Share this page&apos;s link with customers.
         </p>
       ) : (

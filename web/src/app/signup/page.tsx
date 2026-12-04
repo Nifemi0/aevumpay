@@ -149,7 +149,7 @@ function Signup() {
         </>
       }
     >
-      <form onSubmit={onSubmit} style={{ display: "contents" }}>
+      <form onSubmit={onSubmit} className="contents">
         {step === 1 ? (
           <>
             <div className={`field name-field ${check === "free" ? "is-free" : check === "taken" ? "is-taken" : ""}`}>
@@ -175,11 +175,11 @@ function Signup() {
                     <CheckIcon size={14} />
                   </span>
                 ) : check === "checking" ? (
-                  <Spinner size={16} label="Checking" style={{ color: "var(--ink-3)" }} />
+                  <Spinner size={16} label="Checking" className="muted" />
                 ) : null}
               </div>
             </div>
-            <p className={`hint ${check === "taken" ? "hint-bad" : ""}`} style={{ marginTop: -6, paddingInline: 4 }} aria-live="polite">
+            <p className={`hint ${check === "taken" ? "hint-bad" : ""}`} aria-live="polite">
               {hint}
             </p>
 
@@ -227,9 +227,9 @@ function Signup() {
             </SubmitButton>
           </>
         )}
-        <p className="hint" style={{ textAlign: "center" }}>
+        <p className="hint center">
           Already have an account?{" "}
-          <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="textlink" style={{ color: "var(--ink)" }}>
+          <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="textlink">
             Log in
           </Link>
         </p>

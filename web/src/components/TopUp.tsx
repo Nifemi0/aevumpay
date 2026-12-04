@@ -21,7 +21,7 @@ export function TopUp({ onDone, compact = false }: { onDone: () => void; compact
   const devMint = chainId !== AEVUM_CHAIN_ID && process.env.NODE_ENV !== "production";
 
   return (
-    <div style={{ display: "grid", gap: 8, width: "100%" }}>
+    <div className="stack-sm fill">
       <Link href="/topup" className={compact ? "linkbtn" : "btn"}>
         <PlusIcon size={16} />
         Add money

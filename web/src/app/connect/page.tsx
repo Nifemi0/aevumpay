@@ -91,16 +91,21 @@ function Connect() {
   if (done) {
     return (
       <Screen
-        bandClass="center"
         band={
           <>
-            <span className="check" style={{ marginTop: 16 }}>
-              <CheckIcon size={30} />
-            </span>
-            <h1 style={{ fontSize: 24, fontWeight: 600 }}>{name} is connected</h1>
-            <p style={{ opacity: 0.85 }}>
-              It can spend up to {moneyText(budget)}, at most {moneyText(max)} at a time, for {days} day{days === "1" ? "" : "s"}.
-            </p>
+            <NavRow title="Connect an agent" back="/allowances" />
+            <div className="lcard">
+              <div className="lcard-row">
+                <span className="check">
+                  <CheckIcon size={26} />
+                </span>
+                <span className="lcard-tag">Connected</span>
+              </div>
+              <h1 className="profile-name">{name} is connected</h1>
+              <span className="lcard-foot wrap">
+                It can spend up to <b>{moneyText(budget)}</b>, at most <b>{moneyText(max)}</b> at a time, for {days} day{days === "1" ? "" : "s"}.
+              </span>
+            </div>
           </>
         }
       >
@@ -118,19 +123,22 @@ function Connect() {
       band={
         <>
           <NavRow title="Connect an agent" back="/allowances" />
-          <div style={{ display: "grid", gap: 8, paddingBottom: 8 }}>
-            <span className="round" style={{ width: 48, height: 48 }}>
-              <KeyIcon size={22} />
-            </span>
-            <h1 style={{ fontSize: 26, fontWeight: 600 }}>{name} wants to pay for you</h1>
-            <p style={{ opacity: 0.85 }}>
+          <div className="lcard">
+            <div className="lcard-row">
+              <span className="lcard-title">Agent request</span>
+              <span className="round" aria-hidden="true">
+                <KeyIcon size={18} />
+              </span>
+            </div>
+            <h2 className="profile-name">{name} wants to pay for you</h2>
+            <span className="lcard-foot wrap">
               Agent key <span className="mono">{shortAddr(agent)}</span>. Set the limits; the contract won&apos;t let it go past them.
-            </p>
+            </span>
           </div>
         </>
       }
     >
-      <form onSubmit={onSubmit} style={{ display: "contents" }}>
+      <form onSubmit={onSubmit} className="contents">
         <div className="field">
           <label htmlFor="budget">Total budget</label>
           <div className="row">
@@ -151,7 +159,7 @@ function Connect() {
         </div>
         <div className="field">
           <label htmlFor="payees">Only pay these @usernames (optional)</label>
-          <input id="payees" value={payees} onChange={(e) => setPayees(e.target.value)} placeholder="Anyone. Or: kemi, bolabakes" style={{ fontWeight: 500 }} />
+          <input id="payees" value={payees} onChange={(e) => setPayees(e.target.value)} placeholder="Anyone. Or: kemi, bolabakes" />
         </div>
         <p className="hint">You&apos;ll sign twice: once to let AevumPay draw up to the budget, once to grant the limits. Gas is covered.</p>
         <ErrorBox>{error}</ErrorBox>

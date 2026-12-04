@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Outfit } from "next/font/google";
+import { Inter, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { SessionProvider } from "@/lib/session";
 import "./globals.css";
 import "./landing.css";
 
-const outfit = Outfit({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-outfit", display: "swap" });
+const interTight = Inter_Tight({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-tight", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jetbrains", display: "swap" });
 
@@ -31,14 +31,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#b8e77f" },
-    { media: "(prefers-color-scheme: dark)", color: "#1f3313" },
+    { media: "(prefers-color-scheme: light)", color: "#0d120a" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d120a" },
   ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${interTight.variable} ${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head>
         {/* Signed in on this browser? Then don't flash the landing page before Home appears. */}
         <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("aevumpay.token"))document.documentElement.classList.add("has-session")}catch(e){}` }} />

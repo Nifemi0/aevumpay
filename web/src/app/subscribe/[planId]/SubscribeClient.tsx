@@ -59,11 +59,16 @@ export default function SubscribeClient({ planId, initialPlan }: { planId: strin
       band={
         <>
           <NavRow title="Subscribe" back={p.merchantUsername ? `/shop/${p.merchantUsername}` : "/"} />
-          <Who name={p.merchantUsername ? `@${p.merchantUsername}` : "Store"} sub="Subscription" />
-          <div style={{ display: "grid", gap: 6, paddingBlock: "6px 4px" }}>
-            <span style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 600 }}>{p.name}</span>
-            <Balance amount={p.amount} size={44} />
-            <span className="unit">tUSD8 {periodText(p.period)}</span>
+          <div className="lcard">
+            <div className="lcard-row">
+              <Who name={p.merchantUsername ? `@${p.merchantUsername}` : "Store"} sub="Subscription" />
+              <span className="lcard-tag">tUSD8</span>
+            </div>
+            <div className="stack-xs">
+              <span className="lcard-label">{p.name}</span>
+              <Balance amount={p.amount} />
+            </div>
+            <span className="lcard-foot">Charged {periodText(p.period)}. Cancel any time.</span>
           </div>
         </>
       }
@@ -106,7 +111,7 @@ export default function SubscribeClient({ planId, initialPlan }: { planId: strin
           </Link>
         </>
       ) : own ? (
-        <p className="hint" style={{ textAlign: "center" }}>
+        <p className="hint center">
           This is your plan. Share this page&apos;s link with customers.
         </p>
       ) : (

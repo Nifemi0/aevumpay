@@ -696,7 +696,7 @@ function Row({ name, sub, amt, dir }: { name: string; sub: string; amt: string; 
   return (
     <div className="txrow st-row">
       <Avatar name={name} />
-      <div style={{ minWidth: 0 }}>
+      <div className="min0">
         <div className="t">{name}</div>
         <div className="s">{sub}</div>
       </div>
