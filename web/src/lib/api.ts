@@ -456,8 +456,29 @@ function sentence(s: string): string {
   return /[.!?]$/.test(t) ? t : `${t}.`;
 }
 
-async function request<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
-  if (method === "GET") capturing?.push(path); // must run before the first await (see captureReads)
+/** Reads already on their way: a second ask for the same read shares the first one's answer. */
+const inflight = new Map<string, Promise<unknown>>();
+
+function request<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+  if (method !== "GET") return send<T>(method, path, body);
+  capturing?.push(path); // must run before the first await (see captureReads)
+  const key = `${getToken() ?? ""}|${path}`;
+  const pending = inflight.get(key);
+  if (pending) return pending as Promise<T>;
+  const p = send<T>("GET", path).finally(() => inflight.delete(key));
+  inflight.set(key, p);
+  return p;
+}
+
+/**
+ * Fetch reads now, in the background, so the screens that use them open with fresh data instead of
+ * a spinner. Failures are ignored: the screen asks again when it opens.
+ */
+export function warm(reads: Array<() => Promise<unknown>>) {
+  for (const r of reads) r().catch(() => {});
+}
+
+async function send<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
