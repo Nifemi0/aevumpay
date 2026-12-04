@@ -2,6 +2,7 @@
 
 import { ChevronIcon, ExternalIcon, KeyIcon, LogoutIcon, RepeatIcon, ShieldIcon } from "@/components/Icons";
 import { useState } from "react";
+import { InstallRow } from "@/components/InstallHint";
 import { Avatar, CheckingSession, CopyButton, ErrorBox, NavRow, Screen, SetRow, SubmitButton } from "@/components/ui";
 import { shortAddr } from "@/lib/format";
 import { AEVUM_CHAIN_ID } from "@/lib/api";
@@ -46,6 +47,7 @@ export default function ProfilePage() {
         </div>
         <SetRow href="/allowances" icon={<ShieldIcon size={18} />} title="Spending permissions" sub="What agents and subscriptions may spend" />
         <SetRow href="/subscriptions" icon={<RepeatIcon size={18} />} title="Subscriptions" sub="Plans you pay for" />
+        <InstallRow />
         {onAevum && (
           <a className="setrow" href={`https://explorer-test.qday.info/address/${user.address}`} target="_blank" rel="noreferrer">
             <span className="ic" aria-hidden="true">
