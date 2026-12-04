@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronIcon, ExternalIcon, KeyIcon, LogoutIcon, RepeatIcon, ShieldIcon } from "@/components/Icons";
-import { useState } from "react";
-import { Avatar, CheckingSession, CopyButton, ErrorBox, NavRow, Screen, SetRow, SubmitButton } from "@/components/ui";
+import Link from "next/link";
+import { CheckIcon, ChevronIcon, CopyIcon, ExternalIcon, KeyIcon, LinkIcon, LogoutIcon, RepeatIcon, ScanIcon, ShieldIcon } from "@/components/Icons";
+import { useState, type ReactNode } from "react";
+import { Avatar, CheckingSession, CopyButton, copyText, ErrorBox, NavRow, Screen, SetRow, SubmitButton } from "@/components/ui";
 import { shortAddr } from "@/lib/format";
 import { AEVUM_CHAIN_ID } from "@/lib/api";
 import { useRequireUser, useSession } from "@/lib/session";
@@ -37,6 +38,20 @@ export default function ProfilePage() {
               <CopyButton text={user.address} label="Copy wallet address" className="round" />
             </div>
           </div>
+          <nav className="actionbar" aria-label="Share">
+            <Link href="/request">
+              <span className="ic">
+                <ScanIcon size={22} />
+              </span>
+              My QR
+            </Link>
+            <CopyAction text={typeof window === "undefined" ? "" : `${window.location.origin}/pay/${user.username}`} icon={<LinkIcon size={22} />}>
+              Pay link
+            </CopyAction>
+            <CopyAction text={`@${user.username}`} icon={<CopyIcon size={22} />}>
+              Copy @name
+            </CopyAction>
+          </nav>
         </>
       }
     >
@@ -65,20 +80,36 @@ export default function ProfilePage() {
         <h2>Security</h2>
       </div>
       <KeyExport />
-      <div className="grow" />
-      <button
-        type="button"
-        className="btn danger"
+      <SetRow
+        danger
+        icon={<LogoutIcon size={18} />}
+        title="Log out"
         onClick={async () => {
           // Full navigation, so this signed-in screen doesn't first bounce to /login?next=/profile.
           await logout();
           window.location.assign("/");
         }}
-      >
-        <LogoutIcon size={17} />
-        Log out
-      </button>
+      />
     </Screen>
+  );
+}
+
+/** A round action on the frame that copies something and says so for a moment. */
+function CopyAction({ text, icon, children }: { text: string; icon: ReactNode; children: ReactNode }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        if (await copyText(text)) {
+          setDone(true);
+          setTimeout(() => setDone(false), 1500);
+        }
+      }}
+    >
+      <span className="ic">{done ? <CheckIcon size={22} /> : icon}</span>
+      <span aria-live="polite">{done ? "Copied" : children}</span>
+    </button>
   );
 }
 
@@ -111,6 +142,10 @@ function KeyExport() {
     );
   }
 
+  if (!open) {
+    return <SetRow icon={<KeyIcon size={18} />} title="Export private key" sub="Your key lives in this browser" onClick={() => setOpen(true)} />;
+  }
+
   return (
     <div className="card">
       <div className="keynote">
@@ -121,8 +156,7 @@ function KeyExport() {
           Your key was created in this browser and is stored encrypted with your password. AevumPay keeps a locked backup it can&apos;t open, so it can&apos;t move your money.
         </p>
       </div>
-      {open ? (
-        <form
+      <form
           className="stack"
           onSubmit={async (e) => {
             e.preventDefault();
@@ -148,11 +182,6 @@ function KeyExport() {
             Show private key
           </SubmitButton>
         </form>
-      ) : (
-        <button type="button" className="btn ghost" onClick={() => setOpen(true)}>
-          Export private key
-        </button>
-      )}
     </div>
   );
 }
