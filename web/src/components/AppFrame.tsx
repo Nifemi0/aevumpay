@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import type { User } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { LogoMark } from "./Icons";
+import { InstallHint } from "./InstallHint";
 import { Avatar } from "./ui";
 import { Unlock } from "./Unlock";
 
@@ -23,6 +24,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
     <div className="frame">
       {status !== "loading" && <DeskBar user={status === "in" ? user : null} />}
       <div className="app">{status === "locked" ? <Unlock /> : children}</div>
+      {status === "in" && pathname === "/" && <InstallHint />}
     </div>
   );
 }

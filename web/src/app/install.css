@@ -1,0 +1,54 @@
+/* ---------- Add to Home Screen (components/InstallHint.tsx) ----------
+ * Phones only: a dark card that floats above the tab bar on Home, and the iPhone steps as a
+ * bottom sheet. The app tile is the home-screen icon itself: the forest loop on lime.
+ */
+.install-app { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--lime); color: var(--on-card); display: grid; place-items: center; }
+.install-app.lg { width: 56px; height: 56px; border-radius: 15px; }
+.install-hint {
+  position: fixed; z-index: 30; left: 12px; right: 12px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: 12px 10px 12px 12px; border-radius: var(--r-lg, 24px);
+  background: var(--frame-2); color: var(--on-frame);
+  box-shadow: 0 0 0 1px var(--frame-3), 0 16px 40px rgba(0, 0, 0, 0.45);
+  animation: in-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.install-hint .stack-xs { flex: 1; }
+.install-t { font-family: var(--font-display); font-weight: 600; font-size: var(--text-md); line-height: 1.25; }
+.install-s { font-size: var(--text-sm); color: var(--on-frame-2); line-height: 1.35; }
+.install-go {
+  flex: none; border: 0; border-radius: 999px; min-height: 40px; padding: 8px 16px; cursor: pointer;
+  background: var(--lime); color: var(--on-card); font-family: var(--font-display); font-weight: 700; font-size: var(--text-sm);
+}
+.install-go:hover { background: var(--lime-strong); }
+.install-x {
+  flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; cursor: pointer;
+  background: transparent; color: var(--on-frame-2); display: grid; place-items: center;
+}
+.install-x:hover { background: var(--frame-3); color: var(--on-frame); }
+.install-go:focus-visible, .install-x:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+
+.install-scrim {
+  position: fixed; inset: 0; z-index: 70; background: rgba(13, 18, 10, 0.6);
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: in-fade 0.2s ease-out both;
+}
+.install-sheet {
+  width: 100%; max-width: 480px; background: var(--panel); color: var(--ink);
+  border-radius: 32px 32px 0 0; display: grid; gap: var(--sp-5);
+  padding: 10px var(--sp-6) max(var(--sp-6), env(safe-area-inset-bottom, 0px));
+  animation: in-rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.install-grab { width: 40px; height: 5px; border-radius: 999px; background: var(--line); justify-self: center; }
+.install-head { display: grid; justify-items: center; gap: var(--sp-3); text-align: center; }
+.install-head h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); letter-spacing: -0.02em; }
+.install-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.install-steps li { display: flex; align-items: center; gap: var(--sp-3); background: var(--surface); border-radius: var(--r-md, 16px); padding: 12px 14px; font-size: var(--text-md); line-height: 1.4; }
+.install-n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--lime); display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: var(--text-sm); }
+.install-key { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--tint); color: var(--ink); vertical-align: middle; margin-left: 2px; }
+.install-note { margin: 0; font-size: var(--text-sm); color: var(--ink-3); line-height: 1.45; text-align: center; }
+@media (min-width: 768px) {
+  .install-hint { display: none; }
+  .install-scrim { align-items: center; }
+  .install-sheet { border-radius: 32px; padding-bottom: var(--sp-6); }
+}
