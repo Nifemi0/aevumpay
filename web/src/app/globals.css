@@ -702,6 +702,28 @@ html, body { overflow-x: clip; }
 .hint.center { text-align: center; }
 label.btn { cursor: pointer; }
 .pillfield .linkbtn:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------------- notifications ---------------- */
+.row-sm { display: flex; align-items: center; gap: var(--sp-2); }
+.round.bell { position: relative; }
+.bell-dot {
+  position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--lime); box-shadow: 0 0 0 2px var(--frame);
+}
+.alerts-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  padding: 14px 4px 2px; border-top: 1px solid var(--frame-3);
+}
+.alerts-bar b { display: block; font-family: var(--font-display); font-weight: 600; font-size: var(--text-md); }
+.alerts-bar span { display: block; font-size: var(--text-sm); color: var(--on-frame-2); }
+.alerts-btn {
+  flex: none; border: 0; cursor: pointer; border-radius: 999px; padding: 10px 18px;
+  background: var(--lime); color: var(--on-card); font: 600 var(--text-md) var(--font-display);
+}
+.alerts-btn:disabled { opacity: 0.7; }
+.alerts-btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.alerts-on { flex: none; color: var(--lime) !important; font-weight: 600; font-family: var(--font-display); }
+.setrow .pill { margin-left: 6px; vertical-align: 1px; }
 /* Connect an agent: pick-a-limit rows, chosen payees, setup steps. */
 .pick { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--sp-2); }
 .pick legend { padding: 0; margin-bottom: var(--sp-2); font-size: var(--text-sm); font-weight: 600; color: var(--ink-3); }

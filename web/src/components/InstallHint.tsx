@@ -53,10 +53,10 @@ export function InstallCapture() {
 
 type Mode = "prompt" | "ios" | null;
 
-function isStandalone() {
+export function isStandalone() {
   return window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
-function isIOS() {
+export function isIOS() {
   const ua = navigator.userAgent;
   // iPadOS reports itself as a Mac; a touch screen gives it away.
   return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -169,7 +169,7 @@ export function InstallRow() {
   );
 }
 
-function IOSSteps({ onClose }: { onClose: () => void }) {
+export function IOSSteps({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
