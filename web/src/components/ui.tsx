@@ -77,6 +77,10 @@ export function NavRow({ title, back, right }: { title: string; back?: string | 
 
 export function TabBar({ business }: { business: boolean }) {
   const pathname = usePathname();
+  // Light up the tapped tab at once, before the next screen has mounted.
+  const [going, setGoing] = useState<string | null>(null);
+  useEffect(() => setGoing(null), [pathname]);
+  const here = going ?? pathname;
   const tabs = [
     { href: "/", label: "Home", icon: <HomeIcon size={20} /> },
     { href: "/activity", label: "Activity", icon: <ActivityIcon size={20} /> },
@@ -86,7 +90,7 @@ export function TabBar({ business }: { business: boolean }) {
   return (
     <nav className="tabbar" aria-label="Main">
       {tabs.map((t) => (
-        <Link key={t.href} href={t.href} aria-label={t.label} aria-current={pathname === t.href ? "page" : undefined}>
+        <Link key={t.href} href={t.href} aria-label={t.label} aria-current={here === t.href ? "page" : undefined} onClick={() => setGoing(t.href)}>
           {t.icon}
           <span className="tl" aria-hidden="true">
             {t.label}

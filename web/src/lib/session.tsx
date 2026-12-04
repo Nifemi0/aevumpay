@@ -15,6 +15,7 @@ import {
   remembered,
   rememberedUser,
   setToken,
+  warm,
   type LiveEvent,
   type Role,
   type User,
@@ -197,6 +198,30 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const t = setTimeout(() => setToast(null), 6000);
     return () => clearTimeout(t);
   }, [toast]);
+
+  // Speed of light between screens: once Home has what it needs, fetch what the other screens
+  // will ask for in the background, so each one opens on fresh data instead of a spinner.
+  // Once per account per page load (the server allows 120 reads a minute per IP).
+  const warmedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (status !== "in" || !user || warmedFor.current === user.id) return;
+    const u = user;
+    const go = () => {
+      if (warmedFor.current === u.id) return;
+      warmedFor.current = u.id;
+      warm([
+        () => api.activity(200),
+        () => api.activity(60),
+        () => api.requests(),
+        () => api.allowances(),
+        () => api.approval(),
+        ...(u.role === "business" ? [() => api.store(u.username), () => api.plans(u.username)] : []),
+      ]);
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const t = setTimeout(() => (w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 1500 }) : go()), 600);
+    return () => clearTimeout(t);
+  }, [status, user]);
 
   // Payment alerts: keep this device's subscription filed under whoever is signed in now.
   useEffect(() => {

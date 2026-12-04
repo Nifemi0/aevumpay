@@ -461,18 +461,31 @@ a.txrow:hover { background: color-mix(in srgb, var(--surface) 80%, var(--tint));
 .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; color: var(--on-frame); text-decoration: none; }
 .brand .mark { width: 34px; height: 34px; border-radius: 11px; background: var(--lime); color: var(--on-card); display: grid; place-items: center; }
 
-/* ---------- entrance: a calm build-up from top to bottom, under a second ---------- */
-@keyframes in-drop { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
-@keyframes in-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+/* ---------- entrance ----------
+ * Opening the app: a calm, quick build-up from top to bottom (all in by ~0.45s).
+ * Moving between screens after that (html.warm, set by AppFrame): no build-up at all, the next
+ * screen is simply there, so the app keeps up with your thumb.
+ */
+@keyframes in-drop { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes in-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes in-fade { from { opacity: 0; } to { opacity: 1; } }
-.band > .lcard, .band > .balcard { animation: in-drop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.band > .actionbar, .band > .seg { animation: in-fade 0.35s 0.2s ease-out both; }
-.sheet { animation: in-rise 0.45s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.list > *, .sheet > .card, .sheet > .rows { animation: in-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 0.3s; }
-.list > :nth-child(2) { animation-delay: 0.36s; }
-.list > :nth-child(3) { animation-delay: 0.42s; }
-.list > :nth-child(4) { animation-delay: 0.48s; }
-.list > :nth-child(n+5) { animation-delay: 0.54s; }
+html:not(.warm) .band > .lcard, html:not(.warm) .band > .balcard { animation: in-drop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html:not(.warm) .band > .actionbar, html:not(.warm) .band > .seg { animation: in-fade 0.22s 0.08s ease-out both; }
+html:not(.warm) .sheet { animation: in-rise 0.3s 0.06s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html:not(.warm) .list > *, html:not(.warm) .sheet > .card, html:not(.warm) .sheet > .rows { animation: in-rise 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 0.12s; }
+html:not(.warm) .list > :nth-child(2) { animation-delay: 0.15s; }
+html:not(.warm) .list > :nth-child(3) { animation-delay: 0.18s; }
+html:not(.warm) .list > :nth-child(n+4) { animation-delay: 0.21s; }
+
+/* Every tap answers at once: no grey flash, no double-tap-zoom wait, a small press-in. */
+a, button, [role="button"], label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.tabbar a, .round, .linkbtn, .txrow, .setrow, .seg button, .quick-amounts button { transition: transform 0.08s ease-out; }
+.tabbar a:active, .round:active, .linkbtn:active, .seg button:active, .quick-amounts button:active { transform: scale(0.94); }
+.txrow:active, .setrow:active { transform: scale(0.985); }
+.actionbar .ic { transition: transform 0.08s ease-out; }
+.actionbar a:active .ic, .actionbar button:active .ic { transform: scale(0.92); }
+.btn { transition: background 0.12s, transform 0.08s ease-out; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

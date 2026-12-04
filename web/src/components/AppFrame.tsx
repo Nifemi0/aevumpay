@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { User } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { LogoMark } from "./Icons";
@@ -19,6 +19,11 @@ import { Unlock } from "./Unlock";
 export function AppFrame({ children }: { children: ReactNode }) {
   const { status, user } = useSession();
   const pathname = usePathname();
+  // The opening build-up plays once; after that, screens switch with no entrance (see globals.css).
+  useEffect(() => {
+    const t = setTimeout(() => document.documentElement.classList.add("warm"), 700);
+    return () => clearTimeout(t);
+  }, []);
   if ((status === "out" || status === "loading") && pathname === "/") return <div className="page">{children}</div>;
   return (
     <div className="frame">
