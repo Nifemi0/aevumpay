@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { BackspaceIcon, PenIcon } from "@/components/Icons";
 import { CheckingSession, ErrorBox, Loading, NavRow, Screen, Spinner, SubmitButton, Who } from "@/components/ui";
 import { ApiError, api, type PublicUser } from "@/lib/api";
 import { cleanAmount, hasBadUsernameChars, isPositiveAmount, moneyText, normUsername, shortAddr, USERNAME_CHARS_HINT } from "@/lib/format";
@@ -32,6 +33,9 @@ function Send() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const balance = useLoad(user ? () => api.balance() : null, [user?.id]);
+  // On a phone the number pad below types the amount, so the system keyboard stays out of the way.
+  const [touch, setTouch] = useState(false);
+  useEffect(() => setTouch(window.matchMedia("(pointer: coarse)").matches), []);
 
   const to = normUsername(toRaw);
 
@@ -78,6 +82,17 @@ function Send() {
   }
 
   const found = lookup.state === "found" ? lookup.user : null;
+  const max = balance.data ? cleanAmount(String(Math.floor(Number(balance.data.balance) * 100) / 100)) : null;
+  const quick: { label: string; value: string }[] = [
+    { label: "$5", value: "5" },
+    { label: "$10", value: "10" },
+    { label: "$20", value: "20" },
+    ...(max && Number(max) > 0 ? [{ label: "Max", value: max }] : []),
+  ];
+  function press(key: string) {
+    if (key === "back") return setAmount((a) => a.slice(0, -1));
+    setAmount((a) => (key === "." && a.includes(".") ? a : cleanAmount(a + key)));
+  }
 
   return (
     <Screen
@@ -109,7 +124,7 @@ function Send() {
                 <input
                   id="amount"
                   form="send-form"
-                  inputMode="decimal"
+                  inputMode={touch ? "none" : "decimal"}
                   value={amount}
                   onChange={(e) => setAmount(cleanAmount(e.target.value))}
                   placeholder="0.00"
@@ -121,8 +136,15 @@ function Send() {
               <span className="lcard-foot">
                 Available <b>{balance.data ? moneyText(balance.data.balance) : "$—"}</b>
               </span>
-              <span className="lcard-foot">No network fee</span>
+              <span className="lcard-foot">No fee</span>
             </div>
+          </div>
+          <div className="chips" role="group" aria-label="Quick amounts">
+            {quick.map((q) => (
+              <button key={q.label} type="button" aria-pressed={amount === q.value} onClick={() => setAmount(q.value)}>
+                {q.label}
+              </button>
+            ))}
           </div>
         </>
       }
@@ -165,9 +187,20 @@ function Send() {
         )}
         {over && <p className="hint text-out">That&apos;s more than your balance.</p>}
 
-        <div className="field">
-          <label htmlFor="note">Note</label>
-          <textarea id="note" rows={2} maxLength={80} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What's it for? (optional)" />
+        <label className="pillfield">
+          <PenIcon size={18} />
+          <span className="sr-only">Note</span>
+          <input id="note" maxLength={80} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note" />
+        </label>
+        <div className="keypad" role="group" aria-label="Number pad">
+          {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0"].map((k) => (
+            <button key={k} type="button" onClick={() => press(k)}>
+              {k}
+            </button>
+          ))}
+          <button type="button" onClick={() => press("back")} aria-label="Delete">
+            <BackspaceIcon size={22} />
+          </button>
         </div>
         <ErrorBox>{error}</ErrorBox>
         <div className="grow" />

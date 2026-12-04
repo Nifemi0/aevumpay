@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback } from "react";
 import { Landing } from "@/components/Landing";
-import { ActivityIcon, PlusIcon, RequestIcon, ScanIcon, SendIcon } from "@/components/Icons";
+import { ActivityIcon, ArrowRightIcon, DownCircleIcon, PlusIcon, ScanIcon, UpCircleIcon } from "@/components/Icons";
 import { TopUp } from "@/components/TopUp";
 import { TxRow, TxSkeleton } from "@/components/TxRow";
 import { Avatar, Balance, ErrorBox, MoneyCard, Screen } from "@/components/ui";
@@ -66,13 +66,13 @@ function Home({ user }: { user: User }) {
           <nav className="actionbar" aria-label="Actions">
             <Link href="/send">
               <span className="ic">
-                <SendIcon size={22} />
+                <UpCircleIcon size={22} />
               </span>
               Send
             </Link>
             <Link href="/request">
               <span className="ic">
-                <RequestIcon size={22} />
+                <DownCircleIcon size={22} />
               </span>
               Request
             </Link>
@@ -101,8 +101,8 @@ function Home({ user }: { user: User }) {
       <div className="section-head">
         <h2>Recent activity</h2>
         {payments.length > 0 && (
-          <Link href="/activity" className="textlink">
-            See all
+          <Link href="/activity" className="round sm" aria-label="See all activity">
+            <ArrowRightIcon size={20} />
           </Link>
         )}
       </div>

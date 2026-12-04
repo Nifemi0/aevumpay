@@ -620,3 +620,59 @@ a.error { display: block; text-decoration: none; }
 a.prod:hover { background: color-mix(in srgb, var(--surface) 80%, var(--tint)); }
 a.prod:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .lcard .av { box-shadow: 0 0 0 2px var(--on-card); }
+
+/* ---------- closer to the Home A mockup ---------- */
+/* The panel is a rounded card that ends above the tab bar, with a strip of frame under it. */
+.sheet { border-radius: var(--r-xl); margin-bottom: var(--sp-2); }
+/* More air on the lime card: the footer sits apart from the balance. */
+.lcard > .lcard-row:last-child:not(:first-child) { margin-top: var(--sp-3); }
+.lcard { padding: 22px; }
+.who .name { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.round.sm { width: 36px; height: 36px; }
+.section-head .round { border: 0; background: transparent; color: var(--ink); }
+.section-head .round:hover { background: var(--surface); }
+.section-head h2 { font-size: 17px; }
+/* An empty amount reads as a quiet 0 in ink, not a different colour. */
+.amount-big span { color: var(--on-card); }
+.amount-big input::placeholder { color: color-mix(in srgb, var(--on-card) 35%, transparent); }
+.amount-big:focus-within { box-shadow: none; }
+/* Quick amounts on the frame (Send). */
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); }
+.chips button {
+  height: 44px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--frame-2); color: var(--on-frame); font: 600 15px var(--font-display);
+}
+.chips button:hover { background: var(--frame-3); }
+.chips button[aria-pressed="true"] { background: var(--lime); color: var(--on-card); }
+.chips button:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+/* Number pad (Send) */
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
+.keypad button {
+  height: 52px; border: 0; border-radius: var(--r-md); background: var(--surface); color: var(--ink); cursor: pointer;
+  font: 500 22px var(--font-display); display: grid; place-items: center;
+}
+.keypad button:hover { background: color-mix(in srgb, var(--surface) 80%, var(--tint)); }
+.keypad button:active { transform: scale(0.98); }
+.keypad button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (pointer: fine) { .keypad { display: none; } }
+/* A one-line field as a white pill (Send note). */
+.pillfield { display: flex; align-items: center; gap: var(--sp-3); background: var(--surface); border-radius: var(--r-md); padding: 0 var(--sp-4); min-height: 52px; color: var(--ink-3); }
+.pillfield input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); min-width: 0; }
+.pillfield:focus-within { box-shadow: 0 0 0 2px var(--ink); }
+/* Product tiles (Store). */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.tile { background: var(--surface); border-radius: var(--r-lg); padding: 10px 10px var(--sp-3); display: grid; gap: 6px; min-width: 0; }
+.tile .art { height: 64px; border-radius: var(--r-md); display: grid; place-items: center; color: var(--ink); }
+.tile .art.c0 { background: color-mix(in srgb, var(--lime) 45%, var(--surface)); }
+.tile .art.c1 { background: #f3dfc4; }
+.tile .art.c2 { background: #dcd6f5; }
+.tile .art.c3 { background: #cfe6f2; }
+.tile .nm { font-family: var(--font-display); font-weight: 600; font-size: 15px; padding-inline: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile .row { display: flex; align-items: center; justify-content: space-between; padding-inline: 4px; }
+.tile .pr { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.tile .round { width: 32px; height: 32px; background: var(--panel); border: 0; color: var(--ink); }
+.tile.add { place-items: center; align-content: center; color: var(--ink-2); border: 2px dashed color-mix(in srgb, var(--ink) 15%, transparent); background: transparent; cursor: pointer; font: 600 15px var(--font-display); min-height: 150px; }
+.tile.add:hover { background: var(--surface); }
+@media (prefers-color-scheme: dark) {
+  .tile .art.c1 { background: #4a3a26; } .tile .art.c2 { background: #3a3560; } .tile .art.c3 { background: #24414f; }
+}
