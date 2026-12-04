@@ -41,9 +41,7 @@ function MyStore({ user }: { user: User }) {
           <div className="lcard">
             <div className="lcard-row">
               <span className="lcard-title">{s.name}</span>
-              <span className="lcard-tag">
-                {sales.length} order{sales.length === 1 ? "" : "s"}
-              </span>
+              <span className="lcard-tag">Open</span>
             </div>
             <div className="stack-xs">
               <span className="lcard-label">Sales, after the 0.5% fee</span>
@@ -51,7 +49,11 @@ function MyStore({ user }: { user: User }) {
             </div>
             <div className="lcard-row">
               <span className="lcard-foot mono">{shopLink.replace(/^https?:\/\//, "")}</span>
-              <CopyButton text={shopLink} label="Copy shop link" />
+              <span className="lcard-foot">
+                <b>
+                  {sales.length} order{sales.length === 1 ? "" : "s"}
+                </b>
+              </span>
             </div>
           </div>
           <nav className="actionbar" aria-label="Store actions">
@@ -81,37 +83,6 @@ function MyStore({ user }: { user: User }) {
         <h2>Products</h2>
       </div>
       <ErrorBox>{store.error}</ErrorBox>
-      {s.products.length ? (
-        <div className="list">
-          {s.products.map((p) => (
-            <div key={p.id} className="prod">
-              <span className="img">
-                <BagIcon size={18} />
-              </span>
-              <div className="min0">
-                <div className="n">{p.name}</div>
-                <div className="p">
-                  {moneyText(p.price)}
-                  {!p.active && " · paused"}
-                </div>
-              </div>
-              <CopyButton text={`${origin}/shop/${user.username}/${p.id}`} label={`Copy checkout link for ${p.name}`} className="linkbtn">
-                Link
-              </CopyButton>
-            </div>
-          ))}
-        </div>
-      ) : (
-        !adding && (
-          <div className="empty">
-            <span className="ic">
-              <BagIcon size={20} />
-            </span>
-            <p>Add your first product. Each one gets its own checkout link to share.</p>
-          </div>
-        )
-      )}
-
       {adding ? (
         <AddProduct
           onCancel={() => setAdding(false)}
@@ -121,10 +92,27 @@ function MyStore({ user }: { user: User }) {
           }}
         />
       ) : (
-        <button type="button" className="btn ghost" onClick={() => setAdding(true)}>
-          <PlusIcon size={17} />
-          Add product
-        </button>
+        <div className="tiles">
+          {s.products.map((p, i) => (
+            <div key={p.id} className="tile">
+              <span className={`art c${i % 4}`} aria-hidden="true">
+                <BagIcon size={20} />
+              </span>
+              <div className="nm">{p.name}</div>
+              <div className="row">
+                <span className="pr">
+                  {moneyText(p.price)}
+                  {!p.active && <span className="hint"> · paused</span>}
+                </span>
+                <CopyButton text={`${origin}/shop/${user.username}/${p.id}`} label={`Copy checkout link for ${p.name}`} />
+              </div>
+            </div>
+          ))}
+          <button type="button" className="tile add" onClick={() => setAdding(true)}>
+            <PlusIcon size={20} />
+            {s.products.length ? "Add product" : "Add your first product"}
+          </button>
+        </div>
       )}
       <StorePlans user={user} />
     </Screen>

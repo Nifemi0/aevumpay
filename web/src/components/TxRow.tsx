@@ -22,7 +22,7 @@ export function TxRow({ p }: { p: ActivityItem }) {
       <div className="min0">
         <div className="t">{name}</div>
         <div className="s">
-          {kind} · Block {p.blockNumber.toLocaleString("en-US")}
+          {p.memo ? `${p.memo} · ${kind}` : kind}
         </div>
       </div>
       <span className={`amt ${p.direction}`}>
