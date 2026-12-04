@@ -92,7 +92,10 @@ server.tool(
     days: z.number().int().min(1).max(90).default(7).describe("How long the allowance lasts"),
     payees: z.array(z.string()).optional().describe("Optional @usernames this assistant may pay"),
   },
-  async (a) => text(`Ask the user to open this link and approve:\n${agent.connectLink(a)}`),
+  async (a) =>
+    text(
+      `Give the user this link. They open it in AevumPay, can change the limits, and approve:\n${agent.connectLink(a)}\n\nThen wait for them to say they've approved, and call aevumpay_status to confirm the allowance before paying.`,
+    ),
 );
 
 server.tool(

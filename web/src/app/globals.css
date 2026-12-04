@@ -724,3 +724,33 @@ label.btn { cursor: pointer; }
 .alerts-btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
 .alerts-on { flex: none; color: var(--lime) !important; font-weight: 600; font-family: var(--font-display); }
 .setrow .pill { margin-left: 6px; vertical-align: 1px; }
+/* Connect an agent: pick-a-limit rows, chosen payees, setup steps. */
+.pick { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--sp-2); }
+.pick legend { padding: 0; margin-bottom: var(--sp-2); font-size: var(--text-sm); font-weight: 600; color: var(--ink-3); }
+.pick-opts { display: grid; grid-template-columns: repeat(4, 1fr) 1.3fr; gap: var(--sp-2); }
+.pick-opts button, .pick-custom {
+  min-height: 44px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink);
+  font: 600 var(--text-md) var(--font-display); cursor: pointer;
+}
+.pick-opts button:hover { background: var(--tint); }
+.pick-opts button[aria-pressed="true"], .pick-custom.on { background: var(--btn); color: var(--on-btn); }
+.pick-custom { display: flex; align-items: center; gap: 2px; padding: 0 12px; cursor: text; min-width: 0; }
+.pick-custom span { opacity: 0.6; }
+.pick-custom input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
+.pick-custom input::placeholder { color: var(--ink-3); font-weight: 500; }
+.pick-custom.on input::placeholder { color: inherit; opacity: 0.6; }
+.pick-custom:focus-within { box-shadow: 0 0 0 2px var(--ink); }
+.pick .seg button { font-size: var(--text-sm); }
+.namechips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.namechip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 6px 6px 12px; border-radius: 999px; background: var(--btn); color: var(--on-btn); font-weight: 600; font-size: var(--text-sm); }
+.namechip button { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.namechip button:hover { background: color-mix(in srgb, currentColor 18%, transparent); }
+.setup-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.codecopy { position: relative; }
+.codecopy .codebox { margin: 0; white-space: pre-wrap; word-break: normal; overflow-x: auto; }
+.codecopy .linkbtn { position: absolute; top: 8px; right: 8px; display: inline-flex; gap: 6px; align-items: center; }
+.setup-steps .copyfield .v { white-space: normal; overflow-wrap: anywhere; line-height: 1.45; }
+.seg.seg-sm button { font-size: var(--text-sm); white-space: nowrap; padding: 0 6px; }
+.card .btn-row { margin-top: 0; flex-wrap: nowrap; }
+.card .btn-row > * { flex: 1; }
+.empty .btn { margin-top: var(--sp-2); }

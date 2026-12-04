@@ -79,7 +79,7 @@ export default function DevelopersPage() {
           <li>
             Now it can pay people, buy from shops and pay requests, and the contract refuses anything outside your limit.
             Change or revoke it any time in{" "}
-            <Link href="/allowances">Allowances</Link>.
+            <Link href="/allowances">Spending permissions</Link>.
           </li>
         </ol>
         <p className="hint">
