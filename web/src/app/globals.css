@@ -710,18 +710,17 @@ label.btn { cursor: pointer; }
   position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%;
   background: var(--lime); box-shadow: 0 0 0 2px var(--frame);
 }
-.band-line { margin: 0; color: var(--on-frame-2); font-size: var(--text-sm); text-align: center; }
-.alerts-prompt {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center;
-  padding: 14px; border-radius: var(--r-md); background: var(--card); color: var(--on-card);
+.alerts-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  padding: 14px 4px 2px; border-top: 1px solid var(--frame-3);
 }
-.alerts-prompt .ic { width: 40px; height: 40px; border-radius: 50%; background: var(--on-card); color: var(--card); display: grid; place-items: center; }
-.alerts-prompt b { font-family: var(--font-display); font-size: var(--text-md); }
-.alerts-prompt span { font-size: var(--text-sm); color: var(--on-card-2); }
-.alerts-prompt .btn { background: var(--on-card); color: var(--card); }
-.alerts-prompt .error-text { color: var(--out); }
-@media (max-width: 380px) { .alerts-prompt { grid-template-columns: auto minmax(0, 1fr); } .alerts-prompt .btn { grid-column: 1 / -1; width: 100%; } }
-.note-row { position: relative; }
-.note-row.fresh { box-shadow: inset 3px 0 0 var(--in); }
-.note-dot { position: absolute; top: 10px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--in); }
+.alerts-bar b { display: block; font-family: var(--font-display); font-weight: 600; font-size: var(--text-md); }
+.alerts-bar span { display: block; font-size: var(--text-sm); color: var(--on-frame-2); }
+.alerts-btn {
+  flex: none; border: 0; cursor: pointer; border-radius: 999px; padding: 10px 18px;
+  background: var(--lime); color: var(--on-card); font: 600 var(--text-md) var(--font-display);
+}
+.alerts-btn:disabled { opacity: 0.7; }
+.alerts-btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.alerts-on { flex: none; color: var(--lime) !important; font-weight: 600; font-family: var(--font-display); }
 .setrow .pill { margin-left: 6px; vertical-align: 1px; }

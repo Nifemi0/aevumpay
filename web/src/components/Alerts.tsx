@@ -67,25 +67,36 @@ export function AlertsRow() {
   );
 }
 
-/** A prompt at the top of Notifications while alerts are off and can be turned on. */
-export function AlertsPrompt() {
+const BAR_LINE: Partial<Record<AlertState, string>> = {
+  on: "On for this device",
+  off: "When money arrives, even with the app closed",
+  blocked: "Blocked in your browser settings",
+  "needs-install": "Add AevumPay to your Home Screen first",
+};
+
+/** On the frame under Notifications' card: pop-up alerts, and the one button that turns them on. */
+export function AlertsBar() {
   const { state, busy, error, toggle } = useAlerts();
   const { start, steps, closeSteps } = useInstall();
-  if (state !== "off" && state !== "needs-install") return null;
+  if (!state || !BAR_LINE[state]) return null;
   return (
-    <div className="alerts-prompt">
-      <span className="ic" aria-hidden="true">
-        <BellIcon size={20} />
-      </span>
-      <div className="stack-xs min0">
-        <b>Never miss a payment</b>
-        <span>{SUB[state]}.</span>
-        {error && <span className="error-text">{error}</span>}
+    <div className="alerts-bar">
+      <div className="min0">
+        <b>Pop-up alerts</b>
+        <span>{error ?? BAR_LINE[state]}</span>
       </div>
+      {state === "off" && (
+        <button type="button" className="alerts-btn" onClick={toggle} disabled={busy}>
+          {busy ? "Turning on…" : "Turn on"}
+        </button>
+      )}
+      {state === "needs-install" && (
+        <button type="button" className="alerts-btn" onClick={start}>
+          Show me how
+        </button>
+      )}
+      {state === "on" && <span className="alerts-on">On</span>}
       {steps && <IOSSteps onClose={closeSteps} />}
-      <button type="button" className="btn small" onClick={state === "needs-install" ? start : toggle} disabled={busy}>
-        {state === "needs-install" ? "Show me how" : busy ? "Turning on…" : "Turn on"}
-      </button>
     </div>
   );
 }

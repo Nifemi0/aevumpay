@@ -2,19 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
-import { AlertsPrompt } from "@/components/Alerts";
+import { AlertsBar } from "@/components/Alerts";
 import { BellIcon } from "@/components/Icons";
 import { counterpartyName, readableNote } from "@/components/TxRow";
-import { Avatar, CheckingSession, ErrorBox, NavRow, Screen } from "@/components/ui";
+import { Avatar, Balance, CheckingSession, ErrorBox, MoneyCard, NavRow, Screen } from "@/components/ui";
 import { api, type ActivityItem } from "@/lib/api";
-import { moneyText, subAmounts } from "@/lib/format";
+import { moneyText, subAmounts, sumAmounts } from "@/lib/format";
 import { markSeen, seenBlock } from "@/lib/seen";
 import { useLoad, useRequireUser } from "@/lib/session";
 
 /**
- * Notifications: money that came in (payments, request payments, store sales, subscription
- * charges), newest first, with what's new since the last visit marked. Opening this screen marks
- * everything as seen. At the top, a prompt to turn on payment alerts while they're off.
+ * Notifications, card-first like Home: the lime card says what came in since the last visit, the
+ * alerts switch sits on the frame under it, and the panel lists money in, "New" then "Earlier".
+ * Opening this screen marks everything as seen.
  */
 export default function NotificationsPage() {
   const user = useRequireUser();
@@ -29,7 +29,7 @@ export default function NotificationsPage() {
   }, [requests.data]);
 
   const incoming = (activity.data?.payments ?? []).filter((p) => p.direction === "in");
-  // Read the last visit once, before this visit marks everything seen.
+  // The last visit, read once per account before this visit marks everything seen.
   const lastVisit = useRef<{ id: string; block: number } | null>(null);
   if (user && lastVisit.current?.id !== user.id) lastVisit.current = { id: user.id, block: seenBlock(user.id) };
   const seen = lastVisit.current?.block ?? Infinity;
@@ -39,7 +39,10 @@ export default function NotificationsPage() {
   }, [user, top]);
 
   if (!user) return <CheckingSession />;
-  const fresh = incoming.filter((p) => p.blockNumber > seen).length;
+  const fresh = incoming.filter((p) => p.blockNumber > seen);
+  const earlier = incoming.filter((p) => p.blockNumber <= seen);
+  const received = (p: ActivityItem) => (Number(p.fee) > 0 ? subAmounts(p.amount, p.fee) : p.amount);
+  const names = [...new Set(fresh.map(counterpartyName))];
 
   return (
     <Screen
@@ -47,18 +50,47 @@ export default function NotificationsPage() {
       band={
         <>
           <NavRow title="Notifications" back="/" />
-          <p className="band-line">{fresh ? `${fresh} new since your last visit` : "You're all caught up"}</p>
+          <MoneyCard
+            title="Since your last visit"
+            tag={fresh.length ? `${fresh.length} new` : "All caught up"}
+            label="Money in"
+            foot={names.length ? <>From <b>{names.slice(0, 2).join(", ")}</b>{names.length > 2 ? ` +${names.length - 2}` : ""}</> : "Nothing new yet"}
+            footRight={`${fresh.length} payment${fresh.length === 1 ? "" : "s"}`}
+          >
+            <Balance amount={sumAmounts(fresh.map(received))} />
+          </MoneyCard>
+          <AlertsBar />
         </>
       }
     >
-      <AlertsPrompt />
       <ErrorBox>{activity.error}</ErrorBox>
       {activity.loading && !activity.data ? null : incoming.length ? (
-        <div className="list">
-          {incoming.map((p) => (
-            <NoteRow key={p.id} p={p} fresh={p.blockNumber > seen} request={requestFor.get(p.txHash.toLowerCase())} />
-          ))}
-        </div>
+        <>
+          {fresh.length > 0 && (
+            <>
+              <div className="section-head">
+                <h2>New</h2>
+              </div>
+              <div className="list">
+                {fresh.map((p) => (
+                  <NoteRow key={p.id} p={p} amount={received(p)} request={requestFor.get(p.txHash.toLowerCase())} />
+                ))}
+              </div>
+            </>
+          )}
+          {earlier.length > 0 && (
+            <>
+              <div className="section-head">
+                <h2>Earlier</h2>
+              </div>
+              <div className="list">
+                {earlier.map((p) => (
+                  <NoteRow key={p.id} p={p} amount={received(p)} request={requestFor.get(p.txHash.toLowerCase())} />
+                ))}
+              </div>
+            </>
+          )}
+        </>
       ) : (
         <div className="empty">
           <span className="ic">
@@ -74,22 +106,19 @@ export default function NotificationsPage() {
   );
 }
 
-function NoteRow({ p, fresh, request }: { p: ActivityItem; fresh: boolean; request?: string }) {
-  const from = counterpartyName(p);
+function NoteRow({ p, amount, request }: { p: ActivityItem; amount: string; request?: string }) {
   const sale = p.productId !== "0";
   const sub = p.productId === "0" && Number(p.fee) > 0;
-  const got = moneyText(Number(p.fee) > 0 ? subAmounts(p.amount, p.fee) : p.amount);
-  const title = sale ? `New sale from ${from}` : sub ? `${from} paid their subscription` : request ? `${from} paid “${request}”` : `${from} sent you money`;
   const note = readableNote(p);
+  const what = sale ? "Bought from your store" : sub ? "Paid their subscription" : request ? `Paid “${request}”` : note ? note : "Sent you money";
   return (
-    <Link href={`/receipt/${p.id}`} className={`txrow note-row${fresh ? " fresh" : ""}`}>
+    <Link href={`/receipt/${p.id}`} className="txrow">
       <Avatar name={p.counterpartyUsername ?? p.counterparty.slice(2)} />
       <div className="min0">
-        <div className="t">{title}</div>
-        <div className="s">{note || (fresh ? "New" : "Tap for the receipt")}</div>
+        <div className="t">{counterpartyName(p)}</div>
+        <div className="s">{what}</div>
       </div>
-      <span className="amt in">+{got}</span>
-      {fresh && <span className="note-dot" aria-label="New" />}
+      <span className="amt in">+{moneyText(amount)}</span>
     </Link>
   );
 }
