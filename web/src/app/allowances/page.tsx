@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { KeyIcon } from "@/components/Icons";
+import { KeyIcon, PlusIcon } from "@/components/Icons";
 import { Balance, CheckingSession, ErrorBox, Loading, MoneyCard, NavRow, Screen, Spinner } from "@/components/ui";
 import { api, type AgentAllowance, type User } from "@/lib/api";
 import { agentName } from "@/lib/agentNames";
@@ -75,7 +76,12 @@ function Allowances({ user }: { user: User }) {
 
       <div className="section-head">
         <h2>Agents</h2>
-        <span className="hint">{allowances.filter((a) => a.status === "active").length} active</span>
+        {allowances.length > 0 && (
+          <Link href="/connect" className="linkbtn">
+            <PlusIcon size={16} />
+            Connect
+          </Link>
+        )}
       </div>
       {list.loading && !list.data ? (
         <Loading />
@@ -90,7 +96,10 @@ function Allowances({ user }: { user: User }) {
           <span className="ic">
             <KeyIcon size={20} />
           </span>
-          <p>No agents yet. When an app or AI assistant wants to pay for you, it gives you a connect link. You choose its budget and limits there.</p>
+          <p>No agents yet. Connect Claude, Cursor or another AI assistant and it can pay for you, within a budget you choose.</p>
+          <Link href="/connect" className="btn">
+            Connect an AI agent
+          </Link>
         </div>
       )}
 
@@ -143,12 +152,31 @@ function AllowanceCard({ a, busy, onRevoke }: { a: AgentAllowance; busy: boolean
           <span>{a.payeesRestricted ? "Only the payees you chose" : "Any @username or store"}</span>
         </div>
       </div>
-      {a.status === "active" && (
-        <button type="button" className="btn danger" onClick={onRevoke} disabled={busy}>
-          {busy ? <Spinner /> : null}
-          Revoke now
-        </button>
+      {a.status === "active" ? (
+        <div className="btn-row">
+          <Link href={limitsLink(a, name, "change")} className="btn ghost">
+            Change limits
+          </Link>
+          <button type="button" className="btn danger" onClick={onRevoke} disabled={busy}>
+            {busy ? <Spinner /> : null}
+            Revoke
+          </button>
+        </div>
+      ) : (
+        <Link href={limitsLink(a, name, "renew")} className="btn ghost">
+          Connect again
+        </Link>
       )}
     </div>
   );
+}
+
+/** The approval screen, prefilled with this agent's current limits (or the same ones again). */
+function limitsLink(a: AgentAllowance, name: string, mode: "change" | "renew"): string {
+  const left = Math.ceil((a.expiresAt * 1000 - Date.now()) / 86400_000);
+  const days = mode === "change" && left > 0 ? Math.min(90, left) : 7;
+  const q = new URLSearchParams({ agent: a.agent, name, budget: a.budget, max: a.maxPerPayment, days: String(days) });
+  // The chain doesn't list the payees, so a restricted agent comes back restricted: pick them again.
+  if (a.payeesRestricted) q.set("only", "1");
+  return `/connect?${q}`;
 }
