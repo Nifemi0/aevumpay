@@ -6,7 +6,7 @@ import { api, type User } from "@/lib/api";
 import { cleanAmount, dateText, isPositiveAmount, moneyText, periodText } from "@/lib/format";
 import { useLoad, useSession } from "@/lib/session";
 import { signContractCall } from "@/lib/sign";
-import { PlusIcon } from "./Icons";
+import { PlusIcon, RepeatIcon } from "./Icons";
 import { SubStatusPill } from "./SubStatusPill";
 import { CopyButton, ErrorBox, Spinner, SubmitButton } from "./ui";
 
@@ -62,18 +62,18 @@ export function StorePlans({ user }: { user: User }) {
 
   return (
     <>
-      <div className="section-head" style={{ marginTop: 8 }}>
-        <h2>Subscriptions</h2>
+      <div className="section-head mt-2" id="plans">
+        <h2>Subscription plans</h2>
         <span className="hint">{subscribers.filter((s) => s.status === "active").length} active subscribers</span>
       </div>
       <ErrorBox>{error || plans.error}</ErrorBox>
 
       {(plans.data?.plans ?? []).map((p) => (
         <div key={p.id} className="prod">
-          <span className="img" style={{ fontFamily: "var(--font-display)", fontWeight: 700 }}>
-            ↻
+          <span className="img">
+            <RepeatIcon size={18} />
           </span>
-          <div style={{ minWidth: 0 }}>
+          <div className="min0">
             <div className="n">{p.name}</div>
             <div className="p">
               {moneyText(p.amount)} {periodText(p.period)}
@@ -102,10 +102,10 @@ export function StorePlans({ user }: { user: User }) {
       )}
 
       {subscribers.length > 0 && (
-        <div className="list" style={{ gap: 2 }}>
+        <div className="list">
           {subscribers.map((s) => (
-            <div key={s.id} className="txrow" style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
-              <div style={{ minWidth: 0 }}>
+            <div key={s.id} className="txrow txrow-2">
+              <div className="min0">
                 <div className="t">
                   {s.subscriberUsername ? `@${s.subscriberUsername}` : "Subscriber"} · {s.planName}
                 </div>
@@ -155,7 +155,7 @@ function NewPlan({ onDone, onCancel }: { onDone: () => void; onCancel: () => voi
 
   return (
     <form onSubmit={onSubmit} className="card">
-      <h3 style={{ fontSize: 17, fontWeight: 600 }}>New subscription plan</h3>
+      <h3 className="card-title">New subscription plan</h3>
       <div className="field">
         <label htmlFor="plan-name">Name</label>
         <input id="plan-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Coffee club" required autoFocus />
@@ -173,7 +173,6 @@ function NewPlan({ onDone, onCancel }: { onDone: () => void; onCancel: () => voi
           id="plan-period"
           value={period}
           onChange={(e) => setPeriod(Number(e.target.value))}
-          style={{ border: "none", background: "transparent", color: "var(--ink)", font: "inherit", fontSize: 16, fontWeight: 600, padding: "2px 0" }}
         >
           {PERIODS.map((p) => (
             <option key={p.seconds} value={p.seconds}>

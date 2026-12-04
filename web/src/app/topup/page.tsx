@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BagIcon, CheckIcon, DropIcon, ExternalIcon } from "@/components/Icons";
 import { QrCode } from "@/components/QrCode";
-import { Balance, balSize, CopyButton, ErrorBox, Loading, NavRow, Screen, Spinner , CheckingSession } from "@/components/ui";
+import { Balance, CheckingSession, CopyButton, ErrorBox, Loading, MoneyCard, NavRow, Screen, Spinner } from "@/components/ui";
 import { AEVUM_CHAIN_ID, api, type GrantStatus } from "@/lib/api";
 import { moneyText } from "@/lib/format";
 import { useLoad, useRequireUser, useSession } from "@/lib/session";
@@ -77,11 +77,9 @@ export default function TopUpPage() {
       band={
         <>
           <NavRow title="Add money" back="/" />
-          <div className="balcard">
-            <span className="unit">Your balance</span>
-            {balance.data ? <Balance amount={balance.data.balance} size={46} /> : <span className="bal" style={balSize(46, { opacity: 0.35 })}>$—</span>}
-            <span className="unit">{landed ?? "tUSD8 · test dollars, no real-world value"}</span>
-          </div>
+          <MoneyCard title="Add money" tag="tUSD8" label="Your balance" foot={landed ? <b>{landed}</b> : "Test dollars, no real-world value"}>
+            {balance.data ? <Balance amount={balance.data.balance} /> : <span className="bal dim">$—</span>}
+          </MoneyCard>
         </>
       }
     >
@@ -149,7 +147,7 @@ export default function TopUpPage() {
         </Link>
       )}
 
-      <p className="hint" style={{ textAlign: "center" }}>
+      <p className="hint center">
         Or ask a friend: share your{" "}
         <Link href="/request" className="textlink">
           payment link

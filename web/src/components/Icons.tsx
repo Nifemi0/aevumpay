@@ -36,6 +36,10 @@ export const PlusIcon = (p: P) => <Svg {...p}><path d="M12 5v14M5 12h14" strokeW
 export const KeyIcon = (p: P) => <Svg {...p}><circle cx="8" cy="15" r="4" /><path d="M11 12l8-8M16 7l2 2" /></Svg>;
 export const DropIcon = (p: P) => <Svg {...p}><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z" /></Svg>;
 export const ShareIcon = (p: P) => <Svg {...p}><path d="M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 001 1h12a1 1 0 001-1v-6" /></Svg>;
+export const ChevronIcon = (p: P) => <Svg {...p}><path d="M9 5l7 7-7 7" /></Svg>;
+export const ScanIcon = (p: P) => <Svg {...p}><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M4 12h16" /></Svg>;
+export const ShieldIcon = (p: P) => <Svg {...p}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></Svg>;
+export const RepeatIcon = (p: P) => <Svg {...p}><path d="M17 2l3 3-3 3M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 01-4 4H4" /></Svg>;
 export const LogoutIcon = (p: P) => <Svg {...p}><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 16l-4-4 4-4M6 12h10" /></Svg>;
 
 export function LogoMark({ size = 18 }: { size?: number }) {

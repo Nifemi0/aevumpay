@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ShareIcon } from "@/components/Icons";
+import { CheckIcon, ShareIcon } from "@/components/Icons";
 import { QrCode } from "@/components/QrCode";
-import { Avatar, Balance, balSize, ErrorBox, Loading, Screen, SubmitButton } from "@/components/ui";
+import { Balance, ErrorBox, Loading, NavRow, Screen, SubmitButton, Who } from "@/components/ui";
 import { api, type PayRequest, type PublicUser, type SendResult } from "@/lib/api";
 import { cleanAmount, isPositiveAmount, moneyText, normUsername, shortAddr } from "@/lib/format";
 import { saveLocalReceipt } from "@/lib/receipts";
@@ -67,7 +67,7 @@ export default function PayClient({ username: rawName, query, initialPayee, init
 
   if (payee.error || !payee.data) {
     return (
-      <Screen bandClass="center" band={<h1 style={{ fontSize: 26, paddingBlock: 24 }}>Payment link</h1>}>
+      <Screen band={<NavRow title="Payment link" back={false} />}>
         <div className="paylink-empty">
           <strong>No one is called @{username}</strong>
           <span>Check the spelling with the person who sent you this link. AevumPay names are letters, numbers, dots and underscores.</span>
@@ -128,37 +128,41 @@ export default function PayClient({ username: rawName, query, initialPayee, init
 
   return (
     <Screen
-      bandClass="center"
       band={
         <>
-          <div style={{ paddingTop: 18 }}>
-            <Avatar name={`@${to.username}`} size="xl" />
+          <div className="nav-row">
+            <span />
+            <h1>Pay link</h1>
+            <span />
           </div>
-          <div style={{ display: "grid", gap: 4, justifyItems: "center" }}>
-            <span style={{ fontSize: 15, opacity: 0.85 }}>{done ? `You paid @${to.username}` : `@${to.username} is requesting`}</span>
-            {done ? (
-              <Balance amount={done.amount ?? amount} size={44} />
-            ) : fixed ? (
-              <Balance amount={fixed} size={44} />
-            ) : (
-              <span className="bal" style={balSize(34)}>
-                Any amount
-              </span>
-            )}
-            <span className="unit">tUSD8{note ? ` · ${note}` : ""}</span>
-            {req && !done && <span className={`pill ${reqStatus === "paid" ? "ok" : reqStatus === "open" ? "wait" : "bad"}`}>{STATUS_TEXT[reqStatus]}</span>}
+          <div className="lcard">
+            <div className="lcard-row">
+              <Who name={`@${to.username}`} sub={done ? "Paid" : req ? "is requesting" : "Payment link"} />
+              {req && !done ? <span className={`pill ${reqStatus === "paid" ? "ok" : reqStatus === "open" ? "wait" : "bad"}`}>{STATUS_TEXT[reqStatus]}</span> : <span className="lcard-tag">tUSD8</span>}
+            </div>
+            <div className="stack-xs">
+              <span className="lcard-label">{done ? "You paid" : "Amount"}</span>
+              {done ? (
+                <Balance amount={done.amount ?? amount} />
+              ) : fixed ? (
+                <Balance amount={fixed} />
+              ) : (
+                <span className="bal bal-words">Any amount</span>
+              )}
+            </div>
+            {note && <span className="lcard-foot">For <b>{note}</b></span>}
           </div>
         </>
       }
     >
       {done ? (
         <div className="paylink-done" role="status">
-          <span className="paylink-check" aria-hidden>
-            ✓
+          <span className="paylink-check" aria-hidden="true">
+            <CheckIcon size={30} />
           </span>
           <strong>Paid {moneyText(done.amount ?? amount)} to @{to.username}</strong>
           <span>{req ? "Their request is marked paid. They see it right away." : "It's in their wallet now."}</span>
-          <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginTop: 6 }}>
+          <div className="btn-row">
             <Link href={`/receipt/${done.paymentId}`} className="linkbtn">
               View receipt
             </Link>
@@ -185,7 +189,7 @@ export default function PayClient({ username: rawName, query, initialPayee, init
           {req && !closed && (
             <button
               type="button"
-              className="btn ghost"
+              className="btn danger"
               onClick={async () => {
                 await api.cancelRequest(req.id).catch(() => {});
                 request.reload();
@@ -208,7 +212,7 @@ export default function PayClient({ username: rawName, query, initialPayee, init
           {req && req.payments.length > 0 && <PaidList request={req} />}
         </>
       ) : signedIn ? (
-        <form onSubmit={pay} style={{ display: "contents" }}>
+        <form onSubmit={pay} className="contents">
           {!fixed && (
             <>
               <div className="amount-input">
@@ -238,7 +242,7 @@ export default function PayClient({ username: rawName, query, initialPayee, init
             </div>
           </div>
           {over && (
-            <p className="hint hint-bad" style={{ textAlign: "center" }}>
+            <p className="hint hint-bad center">
               That's more than your balance. <Link href={`/topup?next=${encodeURIComponent(here)}`}>Add money</Link>
             </p>
           )}

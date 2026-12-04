@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { BagIcon } from "@/components/Icons";
-import { ErrorBox, Loading, Screen, Who } from "@/components/ui";
+import { BagIcon, RepeatIcon } from "@/components/Icons";
+import { ErrorBox, Loading, NavRow, Screen, Who } from "@/components/ui";
 import { api, type Plan, type Store } from "@/lib/api";
 import { moneyText, normUsername, periodText } from "@/lib/format";
 import { useLoad } from "@/lib/session";
@@ -20,10 +20,17 @@ export default function ShopClient({ username: raw, initialStore, initialPlans }
   return (
     <Screen
       band={
-        <div style={{ display: "grid", gap: 14, paddingBlock: "18px 6px" }}>
-          <span className="unit">Shop on AevumPay</span>
-          {s ? <Who name={s.name} sub={`@${username}`} size="lg" /> : <h1 style={{ fontSize: 26 }}>@{username}</h1>}
-        </div>
+        <>
+          <NavRow title="Shop" back={false} />
+          <div className="lcard">
+            <div className="lcard-row">
+              <span className="lcard-title">Shop on AevumPay</span>
+              <span className="lcard-tag">tUSD8</span>
+            </div>
+            {s ? <Who name={s.name} sub={`@${username}`} size="lg" /> : <h1 className="profile-name">@{username}</h1>}
+            <span className="lcard-foot wrap">Pay by @name. No fees for you, no wallet address.</span>
+          </div>
+        </>
       }
     >
       {store.error ? (
@@ -37,11 +44,11 @@ export default function ShopClient({ username: raw, initialStore, initialPlans }
           {products.length ? (
             <div className="list">
               {products.map((p) => (
-                <Link key={p.id} href={`/shop/${username}/${p.id}`} className="prod txrow" style={{ gridTemplateColumns: "44px minmax(0,1fr) auto" }}>
+                <Link key={p.id} href={`/shop/${username}/${p.id}`} className="prod nolink">
                   <span className="img">
                     <BagIcon size={18} />
                   </span>
-                  <div style={{ minWidth: 0 }}>
+                  <div className="min0">
                     <div className="n">{p.name}</div>
                     <div className="p">{moneyText(p.price)}</div>
                   </div>
@@ -59,7 +66,7 @@ export default function ShopClient({ username: raw, initialStore, initialPlans }
           )}
           {(plans.data?.plans ?? []).some((p) => p.active) && (
             <>
-              <div className="section-head" style={{ marginTop: 8 }}>
+              <div className="section-head mt-2">
                 <h2>Subscriptions</h2>
                 <span className="hint">Cancel any time</span>
               </div>
@@ -67,11 +74,11 @@ export default function ShopClient({ username: raw, initialStore, initialPlans }
                 {plans.data!.plans
                   .filter((p) => p.active)
                   .map((p) => (
-                    <Link key={p.id} href={`/subscribe/${p.id}`} className="prod txrow" style={{ gridTemplateColumns: "44px minmax(0,1fr) auto" }}>
-                      <span className="img" style={{ fontFamily: "var(--font-display)", fontWeight: 700 }}>
-                        ↻
+                    <Link key={p.id} href={`/subscribe/${p.id}`} className="prod nolink">
+                      <span className="img">
+                        <RepeatIcon size={18} />
                       </span>
-                      <div style={{ minWidth: 0 }}>
+                      <div className="min0">
                         <div className="n">{p.name}</div>
                         <div className="p">
                           {moneyText(p.amount)} {periodText(p.period)}

@@ -21,7 +21,7 @@ export function QrCode({ value, label }: { value: string; label: string }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={label} width={180} height={180} />
       ) : (
-        <div style={{ aspectRatio: "1", background: "#eef7e0", borderRadius: 12 }} />
+        <div className="qr-wait" />
       )}
     </div>
   );

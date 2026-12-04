@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ActivityIcon } from "@/components/Icons";
 import { SubStatusPill } from "@/components/SubStatusPill";
-import { ErrorBox, Loading, NavRow, Screen, Spinner , CheckingSession } from "@/components/ui";
+import { Balance, CheckingSession, ErrorBox, Loading, MoneyCard, NavRow, Screen, Spinner } from "@/components/ui";
 import { api, type Subscription, type User } from "@/lib/api";
 import { dateText, moneyText, periodText } from "@/lib/format";
 import { useLoad, useRequireUser, useSession } from "@/lib/session";
@@ -37,6 +37,8 @@ function Subscriptions({ user }: { user: User }) {
 
   const mine = subs.data?.asSubscriber ?? [];
   const active = mine.filter((s) => s.status === "active");
+  // Rough monthly cost: each plan's price scaled to 30 days.
+  const monthly = active.reduce((t, s) => t + (Number(s.amount) * 2_592_000) / Math.max(1, s.period), 0).toFixed(2);
 
   return (
     <Screen
@@ -44,13 +46,9 @@ function Subscriptions({ user }: { user: User }) {
       band={
         <>
           <NavRow title="Subscriptions" back="/profile" />
-          <div className="balcard">
-            <span className="unit">Active</span>
-            <span className="bal" style={{ ["--bal-size" as string]: "34px" }}>
-              {active.length}
-            </span>
-            <span className="unit">subscriptions</span>
-          </div>
+          <MoneyCard title="Your subscriptions" tag={`${active.length} active`} label="Roughly every 30 days">
+            <Balance amount={monthly} />
+          </MoneyCard>
         </>
       }
     >
@@ -58,12 +56,12 @@ function Subscriptions({ user }: { user: User }) {
       {subs.loading && !subs.data ? (
         <Loading />
       ) : mine.length ? (
-        <div className="list" style={{ gap: 12 }}>
+        <div className="list">
           {mine.map((s) => (
-            <div key={s.id} className="card" style={{ gap: 10 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600 }}>{s.planName}</div>
+            <div key={s.id} className="card">
+              <div className="spread">
+                <div className="min0">
+                  <div className="card-title">{s.planName}</div>
                   <div className="hint">{s.merchantUsername ? `@${s.merchantUsername}` : "Store"}</div>
                 </div>
                 <SubStatusPill s={s} />
@@ -94,7 +92,7 @@ function Subscriptions({ user }: { user: User }) {
                 </div>
               </div>
               {s.status === "active" && (
-                <button type="button" className="btn ghost" disabled={busy === s.id} onClick={() => cancel(s.id)}>
+                <button type="button" className="btn danger" disabled={busy === s.id} onClick={() => cancel(s.id)}>
                   {busy === s.id ? <Spinner /> : null}
                   Cancel subscription
                 </button>
@@ -111,7 +109,7 @@ function Subscriptions({ user }: { user: User }) {
         </div>
       )}
       <div className="grow" />
-      <Link href="/allowances" className="textlink" style={{ textAlign: "center" }}>
+      <Link href="/allowances" className="textlink center">
         Manage spending permissions
       </Link>
     </Screen>

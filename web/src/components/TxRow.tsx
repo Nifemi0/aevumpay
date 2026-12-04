@@ -19,7 +19,7 @@ export function TxRow({ p }: { p: ActivityItem }) {
   return (
     <Link href={`/receipt/${p.id}`} className="txrow">
       <Avatar name={p.counterpartyUsername ?? p.counterparty.slice(2)} />
-      <div style={{ minWidth: 0 }}>
+      <div className="min0">
         <div className="t">{name}</div>
         <div className="s">
           {kind} · Block {p.blockNumber.toLocaleString("en-US")}
@@ -39,12 +39,12 @@ export function TxSkeleton() {
     <div className="list" aria-hidden="true">
       {[0, 1, 2].map((i) => (
         <div key={i} className="txrow">
-          <span className="av" style={{ background: "var(--lime-wash)" }} />
-          <div style={{ display: "grid", gap: 6 }}>
-            <div className="skeleton" style={{ width: "50%" }} />
-            <div className="skeleton" style={{ width: "35%", height: 10 }} />
+          <span className="skeleton av" />
+          <div className="stack-sm">
+            <div className="skeleton w-50" />
+            <div className="skeleton sm w-35" />
           </div>
-          <div className="skeleton" style={{ width: 56 }} />
+          <div className="skeleton w-56" />
         </div>
       ))}
     </div>

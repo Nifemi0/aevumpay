@@ -32,11 +32,12 @@ export default function DevelopersPage() {
       band={
         <>
           <NavRow title="Developers" back="/" />
-          <div style={{ display: "grid", gap: 8, paddingBottom: 4 }}>
-            <h2 style={{ fontSize: 30, lineHeight: 1.05 }}>Build on AevumPay</h2>
-            <p style={{ opacity: 0.8, fontSize: 15 }}>
-              Let an AI assistant pay for you, inside a limit you set. Share links that get paid. Read everything as JSON.
-            </p>
+          <div className="lcard">
+            <div className="lcard-row">
+              <span className="lcard-title">Build on AevumPay</span>
+              <span className="lcard-tag">MCP · API</span>
+            </div>
+            <span className="lcard-foot wrap">Let an AI assistant pay for you, inside a limit you set. Share links that get paid. Read everything as JSON.</span>
           </div>
         </>
       }

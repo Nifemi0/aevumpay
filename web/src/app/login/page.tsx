@@ -59,7 +59,7 @@ function Login() {
         </>
       }
     >
-      <form onSubmit={onSubmit} style={{ display: "contents" }}>
+      <form onSubmit={onSubmit} className="contents">
         <div className="field name-field">
           <label htmlFor="username">Your @name</label>
           <div className="row">
@@ -89,9 +89,9 @@ function Login() {
         <SubmitButton busy={busy} busyLabel="Unlocking your wallet…">
           Log in
         </SubmitButton>
-        <p className="hint" style={{ textAlign: "center" }}>
+        <p className="hint center">
           New to AevumPay?{" "}
-          <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"} className="textlink" style={{ color: "var(--ink)" }}>
+          <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"} className="textlink">
             Create an account
           </Link>
         </p>

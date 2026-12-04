@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ShareIcon } from "@/components/Icons";
 import { QrCode } from "@/components/QrCode";
-import { CopyButton, ErrorBox, Loading, NavRow, Screen, SubmitButton , CheckingSession } from "@/components/ui";
+import { CheckingSession, CopyButton, ErrorBox, NavRow, Screen, SubmitButton } from "@/components/ui";
 import { api, type PayRequest } from "@/lib/api";
 import { cleanAmount, isPositiveAmount, moneyText } from "@/lib/format";
 import { useLoad, useRequireUser } from "@/lib/session";
@@ -83,16 +83,31 @@ export default function RequestPage() {
         <>
           <NavRow title="Request" back="/" />
           {live ? (
-            <>
+            <div className="lcard center">
               <QrCode value={link} label={`QR code to pay @${user.username}`} />
-              <p style={{ textAlign: "center", fontSize: 14, opacity: 0.85 }}>
-                Scan to pay @{user.username}
+              <span className="lcard-foot">
+                Scan to pay <b>@{user.username}</b>
                 {live.amount && ` ${moneyText(live.amount)}`}
                 {live.note && ` · ${live.note}`}
-              </p>
-            </>
+              </span>
+            </div>
           ) : (
-            <p style={{ textAlign: "center", fontSize: 15, opacity: 0.85, paddingBlock: 8 }}>Make a link anyone can pay. You&rsquo;ll see it turn &ldquo;Paid&rdquo; the moment they do.</p>
+            <div className="lcard">
+              <div className="lcard-row">
+                <span className="lcard-title">Ask for money</span>
+                <span className="lcard-tag">tUSD8</span>
+              </div>
+              <div className="stack-xs">
+                <label htmlFor="amount" className="lcard-label">
+                  Amount
+                </label>
+                <div className="amount-big">
+                  <span aria-hidden="true">$</span>
+                  <input id="amount" form="req-form" inputMode="decimal" value={amount} onChange={(e) => setAmount(cleanAmount(e.target.value))} placeholder="0.00" />
+                </div>
+              </div>
+              <span className="lcard-foot wrap">Leave it empty to let them choose. You&rsquo;ll see it turn &ldquo;Paid&rdquo; the moment they pay.</span>
+            </div>
           )}
         </>
       }
@@ -111,10 +126,10 @@ export default function RequestPage() {
                   : ""}
             </span>
           </div>
-          <div style={{ display: "grid", gap: 6 }}>
-            <span className="k" style={{ paddingInline: 4 }}>
-              Payment link
-            </span>
+          <div className="stack-sm">
+            <div className="section-head">
+              <h2>Payment link</h2>
+            </div>
             <div className="copyfield">
               <span className="v">{link.replace(/^https?:\/\//, "")}</span>
               <CopyButton text={link} label="Copy payment link" />
@@ -130,17 +145,10 @@ export default function RequestPage() {
           </button>
         </>
       ) : (
-        <form onSubmit={create} style={{ display: "contents" }}>
-          <div className="field">
-            <label htmlFor="amount">Amount (optional)</label>
-            <div className="row">
-              <span className="prefix">$</span>
-              <input id="amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(cleanAmount(e.target.value))} placeholder="Any amount" />
-            </div>
-          </div>
+        <form id="req-form" onSubmit={create} className="contents">
           <div className="field">
             <label htmlFor="note">What&rsquo;s it for? (optional)</label>
-            <input id="note" maxLength={80} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Dinner split" style={{ fontWeight: 500 }} />
+            <input id="note" maxLength={80} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Dinner split" />
           </div>
           {isPositiveAmount(amount) && (
             <label className="req-toggle">
@@ -157,10 +165,10 @@ export default function RequestPage() {
           </SubmitButton>
 
           {mine.data && mine.data.requests.length > 0 && (
-            <div style={{ display: "grid", gap: 6, marginTop: 8 }}>
-              <span className="k" style={{ paddingInline: 4 }}>
-                Your requests
-              </span>
+            <div className="stack-sm mt-2">
+              <div className="section-head">
+                <h2>Your requests</h2>
+              </div>
               <div className="rows">
                 {mine.data.requests.slice(0, 8).map((r) => (
                   <Link className="rowk" key={r.id} href={`/pay/${user.username}?r=${r.id}`}>
@@ -177,7 +185,7 @@ export default function RequestPage() {
             </div>
           )}
 
-          <p className="hint" style={{ textAlign: "center" }}>
+          <p className="hint center">
             Your everyday link: <span className="mono">{everyday.replace(/^https?:\/\//, "")}</span> <CopyButton text={everyday} label="Copy your everyday link" className="inline" />
           </p>
         </form>

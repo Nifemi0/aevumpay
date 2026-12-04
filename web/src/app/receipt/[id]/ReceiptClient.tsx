@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CheckIcon, ExternalIcon } from "@/components/Icons";
 import { counterpartyName } from "@/components/TxRow";
-import { Balance, CopyButton, ErrorBox, Loading, NavRow, Screen, StatusPill } from "@/components/ui";
+import { Balance, CopyButton, ErrorBox, Loading, NavRow, Screen } from "@/components/ui";
 import { api, type Receipt } from "@/lib/api";
 import { moneyText, shortAddr, shortHash, subAmounts } from "@/lib/format";
 import { loadLocalReceipt, type LocalReceipt } from "@/lib/receipts";
@@ -57,26 +57,29 @@ export default function ReceiptClient({ id, initialReceipt }: { id: string; init
 
   return (
     <Screen
-      bandClass="center"
       band={
         <>
-          <div style={{ width: "100%" }}>
-            <NavRow title="" back="/" />
-          </div>
-          <span className="check">
-            <CheckIcon size={30} />
-          </span>
-          <div style={{ display: "grid", gap: 6, paddingBottom: 6 }}>
-            <span style={{ fontSize: 15, opacity: 0.85 }}>{headline}</span>
-            <Balance amount={r.amount} size={44} />
-            <span className="unit">tUSD8</span>
+          <NavRow title="Receipt" back="/" />
+          <div className="lcard">
+            <div className="lcard-row">
+              <span className="check">
+                <CheckIcon size={26} />
+              </span>
+              <span className="lcard-tag">Confirmed on-chain</span>
+            </div>
+            <div className="stack-xs">
+              <span className="lcard-label">{headline}</span>
+              <Balance amount={r.amount} />
+            </div>
+            <span className="lcard-foot">
+              Receipt <b>#{r.id}</b> · tUSD8
+            </span>
           </div>
         </>
       }
     >
       <div className="section-head">
-        <h2>Receipt #{r.id}</h2>
-        <StatusPill status="ok" />
+        <h2>Details</h2>
       </div>
       <div className="rows">
         <div className="rowk">
@@ -112,7 +115,7 @@ export default function ReceiptClient({ id, initialReceipt }: { id: string; init
         {txHash && (
           <div className="rowk">
             <span>Tx</span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <span className="inline">
               <span className="mono">{shortHash(txHash)}</span>
               <CopyButton text={txHash} label="Copy transaction hash" className="linkbtn" />
             </span>
