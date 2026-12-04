@@ -353,7 +353,7 @@ p.error { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items
 }
 a.txrow:hover { background: color-mix(in srgb, var(--surface) 80%, var(--tint)); }
 .txrow .t { font-family: var(--font-display); font-weight: 600; font-size: var(--text-md); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.txrow .s { font-size: var(--text-xs); color: var(--ink-3); }
+.txrow .s { font-size: var(--text-xs); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .setrow {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center;
   padding: var(--sp-3) 14px; border-radius: var(--r-md); background: var(--surface); text-decoration: none; color: var(--ink);
@@ -676,3 +676,9 @@ a.prod:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 @media (prefers-color-scheme: dark) {
   .tile .art.c1 { background: #4a3a26; } .tile .art.c2 { background: #3a3560; } .tile .art.c3 { background: #24414f; }
 }
+/* Nothing may widen the page on a phone: long text is cut inside its row, never pushes the layout. */
+html, body { overflow-x: clip; }
+.screen, .band, .sheet { min-width: 0; }
+.txrow .amt { white-space: nowrap; }
+.who .name, .who .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.band .who { min-width: 0; }
